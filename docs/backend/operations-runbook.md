@@ -1,5 +1,9 @@
 ### Operations runbook — `bw-api`
 
+**Updates (2026-01-16)**
+
+- Added centralized logging section (Grafana/Loki/Promtail).
+
 This runbook focuses on **how to run, observe, and debug** the Docker Compose stack defined in `bw-api/docker/`.
 
 ### Start / stop / restart
@@ -27,7 +31,41 @@ docker compose -f docker-compose.yml -f docker-compose.override.yml restart api
 
 ### Logs: where to look
 
-#### Container logs (primary)
+#### Centralized logging (Grafana/Loki) — recommended
+
+The stack includes a centralized logging solution. All container logs are automatically collected by Promtail and stored in Loki for querying via Grafana.
+
+**Access Grafana:**
+
+- Local: `https://logs.rockwellapp.com` (via Caddy) or `http://localhost:3001` (direct)
+- Staging: `https://logs.webookwell.com` (via Caddy)
+- Default credentials: see `GRAFANA_ADMIN_USER` and `GRAFANA_ADMIN_PASSWORD` in `.env`
+
+**Useful LogQL queries in Grafana:**
+
+```logql
+# All logs from the api container
+{container_name="api"}
+
+# All logs from the api container containing "error" (case insensitive)
+{container_name="api"} |~ "(?i)error"
+
+# All Hasura logs
+{container_name="hasura"}
+
+# Filter Hasura logs for event trigger activity
+{container_name="hasura"} |~ "event-trigger"
+
+# All Supertokens logs
+{container_name="supertokens"}
+
+# Logs from multiple containers
+{container_name=~"api|hasura|supertokens"}
+```
+
+**Note:** Container names are extracted automatically by Promtail from Docker container metadata.
+
+#### Container logs (CLI fallback)
 
 ```bash
 cd bw-api/docker
@@ -37,9 +75,9 @@ docker compose -f docker-compose.yml -f docker-compose.override.yml logs -f --ta
 docker compose -f docker-compose.yml -f docker-compose.override.yml logs -f --tail=200 supertokens
 ```
 
-#### “What good looks like”
+#### "What good looks like"
 
-- **api**: logs “Started API Listening On Port: [3000]” (see `bw-api/api/src/main.ts`)
+- **api**: logs "Started API Listening On Port: [3000]" (see `bw-api/api/src/main.ts`)
 - **hasura**: starts and binds `:8080`
 - **temporal**: auto-setup completes and listens on `:7233` (internal)
 - **supertokens**: starts and connects to `pg-auth`
@@ -47,7 +85,7 @@ docker compose -f docker-compose.yml -f docker-compose.override.yml logs -f --ta
 ### Health / readiness
 
 - No explicit healthchecks are defined for most services in `docker-compose.yml`.
-- The `hasura-console` service depends on `hasura` being “healthy” via compose condition in override/staging files, but the `hasura` service itself does not define a `healthcheck:` in this repo. If you see startup ordering issues, treat the compose `service_healthy` dependency as *non-functional* until a healthcheck exists.
+- The `hasura-console` service depends on `hasura` being "healthy" via compose condition in override/staging files, but the `hasura` service itself does not define a `healthcheck:` in this repo. If you see startup ordering issues, treat the compose `service_healthy` dependency as *non-functional* until a healthcheck exists.
 
 ### Common incidents & playbooks
 
@@ -66,7 +104,7 @@ Check:
 - **Secret header name/value**:
   - Metadata sends header `api-auth: <API_HASURA_SECRET>` (see `bw-api/data/hasura/metadata/databases/default/tables/public_*.yaml`)
   - Nest reads expected header name from `API_HASURA_SECRET_NAME` and compares using `API_HASURA_SECRET` (`bw-api/api/src/app.module.ts`)
-  - If `API_HASURA_SECRET_NAME` isn’t `api-auth`, Nest may reject because it’s looking for a different header than Hasura is sending.
+  - If `API_HASURA_SECRET_NAME` isn't `api-auth`, Nest may reject because it's looking for a different header than Hasura is sending.
 
 Debug:
 
@@ -91,7 +129,7 @@ Debug:
 - Inspect response headers for Supertokens CORS headers (`supertokens.getAllCORSHeaders()`).
 - Verify Supertokens container logs.
 
-#### 3) Auth provisioning from Hasura “users” insert fails
+#### 3) Auth provisioning from Hasura "users" insert fails
 
 Symptoms:
 
@@ -143,11 +181,38 @@ Mitigation:
 
 - For local dev, either provide the cert/key files or change the Caddyfile to a non-TLS local config (not part of this docs-only task).
 
+#### 6) Grafana/Loki not showing logs
+
+Symptoms:
+
+- Grafana UI loads but queries return no results.
+- `logs.rockwellapp.com` or `http://localhost:3001` is unreachable.
+
+Check:
+
+- All three logging containers are running:
+  ```bash
+  docker compose -f docker-compose.yml -f docker-compose.override.yml ps loki promtail grafana
+  ```
+- Promtail can access Docker logs:
+  - Container mounts `/var/lib/docker/containers` read-only
+  - Verify Promtail logs: `docker compose logs promtail`
+- Loki is receiving data:
+  - Check Loki logs: `docker compose logs loki`
+- Grafana datasource is configured:
+  - Provisioned via `bw-api/docker/grafana/provisioning/datasources/loki.yml`
+
+Debug:
+
+- Check if Loki is healthy: `curl -s http://localhost:3100/ready` (from inside the docker network)
+- In Grafana, go to Connections → Data sources → Loki → Test to verify connectivity
+- Verify container names are being extracted: query `{job="docker"}` to see all logs without filtering
+
 ### Debug checklist (quick)
 
 - `docker compose ps` shows all containers healthy/running (or at least not restarting).
 - `docker compose logs -f api` shows Nest started on expected port.
-- `curl http://localhost:${HASURA_PUBLIC_PORT}/v1/graphql` responds (or Hasura container logs show it’s bound).
+- `curl http://localhost:${HASURA_PUBLIC_PORT}/v1/graphql` responds (or Hasura container logs show it's bound).
 - Hasura metadata is applied (use `hasura-console` if needed).
 - Auth: Supertokens container reachable and `APP_HOST` matches your frontend.
 

@@ -2,6 +2,7 @@
 
 **Updates (2026-01-16)**
 
+- Added Grafana environment variables for centralized logging stack.
 - Clarified `@golevelup/nestjs-hasura` default webhook endpoint and how it ties to `API_HASURA_EVENT_ENDPOINT`.
 - Linked to `docs/backend/patterns.md` for Hasura trigger + webhook header best practices.
 
@@ -125,6 +126,16 @@ Auth Postgres:
 | `SENDGRID_API_KEY` | `api` | API key (`mail.service.ts`) |
 | `SENDGRID_API_LINK_TEMPLATE_ID` | `api` | Template used for password reset / invitation emails (`auth.service.ts`) |
 | `SENDGRID_API_BASE_TEMPLATE_ID` | `api` | Present in env + passed to container; usage not found in current code |
+
+#### Grafana / Loki (centralized logging)
+
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `GRAFANA_ADMIN_USER` | `grafana` | Admin username for Grafana UI login |
+| `GRAFANA_ADMIN_PASSWORD` | `grafana` | Admin password for Grafana UI login |
+| `GRAFANA_PUBLIC_PORT` | compose override | Host port mapping for Grafana (defaults to `3001`) |
+
+**Note:** Loki and Promtail do not require additional environment variables; they use configuration files mounted into the containers (`bw-api/docker/loki/loki-config.yml` and `bw-api/docker/promtail/promtail-config.yml`).
 
 ### Dangerous / production-inappropriate settings (observed)
 

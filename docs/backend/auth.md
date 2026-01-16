@@ -76,7 +76,7 @@ When a Hasura `users` row is inserted, an event trigger calls the Nest webhook, 
   - Updates Hasura user id to the Supertokens user id
   - Generates a reset-password link and sends it via EmailPassword email delivery override
 
-This flow uses SendGrid templates for “invitation” vs normal password reset. Evidence:
+This flow uses SendGrid templates for "invitation" vs normal password reset. Evidence:
 
 - `bw-api/api/src/auth/auth.service.ts` (emailDelivery override)
 - `bw-api/api/src/services/mail.service.ts`
@@ -90,7 +90,7 @@ Observed examples:
 - `public_users.yaml` grants insert/select/update permissions to role `superadmin`.
 - Insert/update permission sets `created_by` / `updated_by` from `x-hasura-user-id`.
 
-**At Nest layer:** there is no role/permission guard system beyond “session required” on specific endpoints.
+**At Nest layer:** there is no role/permission guard system beyond "session required" on specific endpoints.
 
 ### Known risks / footguns
 

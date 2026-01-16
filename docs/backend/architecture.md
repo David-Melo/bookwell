@@ -2,6 +2,7 @@
 
 **Updates (2026-01-16)**
 
+- Added observability stack (Grafana/Loki/Promtail) to high-level components.
 - Linked to deeper NestJS API documentation (patterns + dependencies).
 
 ### High-level components
@@ -23,6 +24,9 @@ The backend is a **multi-service** system orchestrated by Docker Compose (`bw-ap
   - Workflows in `bw-api/api/src/temporal/*`
 - **Mongo (`mongo`)**
   - Used by `TestModule` only (see `bw-api/api/src/test/*`)
+- **Observability stack (`loki`, `promtail`, `grafana`)**
+  - Centralized logging: Promtail collects Docker container logs → Loki stores/indexes → Grafana provides UI
+  - Access: `http://localhost:3001` or `https://logs.rockwellapp.com` (via Caddy)
 
 ### System boundaries (what owns what)
 

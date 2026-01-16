@@ -6,11 +6,11 @@
 - Documented `bw-api/api/package.json` dependencies (with versions) and what each enables.
 - Documented `bw-api/package.json` tooling dependencies (with versions) that affect backend dev/release workflows.
 - Expanded documentation of `@golevelup/nestjs-hasura` (managed metadata generation + webhook endpoint).
-- Added references to `docs/backend/patterns.md` for day-to-day “how we do it” playbooks.
+- Added references to `docs/backend/patterns.md` for day-to-day "how we do it" playbooks.
 
 ### What this service is responsible for
 
-The NestJS service (`bw-api/api/`) is the **high-trust “glue” service** in this system:
+The NestJS service (`bw-api/api/`) is the **high-trust "glue" service** in this system:
 
 - **Auth**: Supertokens middleware + session verification + Hasura claims injection (`bw-api/api/src/auth/*`)
 - **Hasura event processing**: handles table insert/update/delete triggers via `@golevelup/nestjs-hasura` (`bw-api/api/src/*/*.service.ts`)
@@ -37,7 +37,7 @@ Root wiring is in `bw-api/api/src/app.module.ts`:
 - `ConfigModule.forRoot({ isGlobal: true })` makes env config available everywhere.
 - `MongooseModule.forRootAsync(...)` configures Mongo using `MONGO_CONNECTION`.
 - `AuthModule.forRoot(...)` is a **DynamicModule** that wires Supertokens config via injection token.
-- `HasuraModule.forRoot(...)` wires Hasura webhook verification + (in dev) “managed metadata” behavior.
+- `HasuraModule.forRoot(...)` wires Hasura webhook verification + (in dev) "managed metadata" behavior.
 - Feature modules imported:
   - `UploadModule` (controllers)
   - `TemporalModule` (providers only)
@@ -46,14 +46,14 @@ Root wiring is in `bw-api/api/src/app.module.ts`:
   - `BookingModule` / `BookingSeriesModule` (primarily Hasura event handling services)
   - `TenantModule` / `DocumentModule` (Hasura event handling services)
 
-#### Controllers vs “event-only” modules
+#### Controllers vs "event-only" modules
 
 This codebase uses two common Nest patterns:
 
 - **HTTP-facing modules** (have controllers): e.g. `UploadModule`, `UserModule`, `TestModule`
 - **Event-only modules** (no controllers; services are invoked by Hasura triggers): e.g. `TenantModule`, `DocumentModule`
 
-That’s why some modules are “providers only” even though they implement real business logic.
+That's why some modules are "providers only" even though they implement real business logic.
 
 #### Dependency injection patterns
 
@@ -82,7 +82,7 @@ Primary reference documentation (external):
 
 #### 1) Runtime: where Hasura sends events
 
-The package registers a Nest controller internally (not in this repo’s `src/**.controller.ts` files).
+The package registers a Nest controller internally (not in this repo's `src/**.controller.ts` files).
 
 - Default controller prefix: `hasura`
 - Default events endpoint: `POST /hasura/events`
@@ -123,7 +123,7 @@ Per the package docs/types, `managedMetaDataConfig` is intended for **developmen
 
 ##### What files it writes/merges in *this* repo (Hasura metadata v3)
 
-This repo’s Hasura metadata directory is **metadata v3** and lives at:
+This repo's Hasura metadata directory is **metadata v3** and lives at:
 
 - `bw-api/data/hasura/metadata/` (contains `version.yaml`, `cron_triggers.yaml`, and `databases/`)
 
@@ -140,13 +140,13 @@ Within that directory:
 
 Per the `@golevelup/nestjs-hasura` docs, when `managedMetaDataConfig` is enabled it will generate/merge Hasura metadata for:
 
-- **Table event triggers**: into the “tables metadata” (for v3, that effectively means the files referenced by `databases/default/tables/tables.yaml`, e.g. `public_users.yaml`, `public_bookings.yaml`, etc.).
+- **Table event triggers**: into the "tables metadata" (for v3, that effectively means the files referenced by `databases/default/tables/tables.yaml`, e.g. `public_users.yaml`, `public_bookings.yaml`, etc.).
 - **Cron triggers** (if you use `@TrackedHasuraScheduledEventHandler`): into `cron_triggers.yaml`.
 
 Practical implications for this repo:
 
 - If you add/change a `@TrackedHasuraEventHandler(...)` decorator (trigger name, table name, event type/columns, retry config), you should expect **YAML diffs under `bw-api/data/hasura/metadata/databases/default/tables/`** when the app boots in development with managed metadata enabled.
-- This can **overlap** with hand-edited metadata: the generated/merged trigger config must remain consistent with what’s already committed in those table YAML files (including the header name/value conventions used by your Hasura instance).
+- This can **overlap** with hand-edited metadata: the generated/merged trigger config must remain consistent with what's already committed in those table YAML files (including the header name/value conventions used by your Hasura instance).
 - Because `dirPath` points into a **mounted volume** (`/opt/hasura/metadata` inside the `api` container), any generated metadata changes will persist to the host folder `bw-api/data/hasura/metadata/` and should be reviewed/committed intentionally.
 
 #### 4) Application: which handlers exist
@@ -158,7 +158,7 @@ Handlers are registered via `@TrackedHasuraEventHandler(...)` decorators in serv
    - `bw-api/api/src/booking/booking.service.ts`
    - `bw-api/api/src/series/series.service.ts`
 
-**Operational implication:** if the Nest service is down or rejecting the webhook secret header, Hasura will retry and side effects won’t happen.
+**Operational implication:** if the Nest service is down or rejecting the webhook secret header, Hasura will retry and side effects won't happen.
 
 ### Temporal runtime model (client + worker)
 
@@ -203,7 +203,7 @@ The Nest service is `bw-api/api/` with package name `pcapi` version `0.0.1` (`bw
 | `@bull-board/express` | `^6.9.5` | Express adapter for bull-board |
 | `@bull-board/ui` | `6.9.5` | bull-board UI assets |
 
-**Note:** bull-board packages are present but a Bull queue integration was not found in this repo’s Nest modules/controllers. Treat as *unused until proven otherwise*.
+**Note:** bull-board packages are present but a Bull queue integration was not found in this repo's Nest modules/controllers. Treat as *unused until proven otherwise*.
 
 #### Development dependencies
 
@@ -227,7 +227,7 @@ From `bw-api/api/package.json`:
 - `worker:start`: runs the Temporal worker (`ts-node src/temporal/temporal.worker.ts`)
 - `generate`: GraphQL codegen (note: uses Windows-style `set ...` env assignment)
 
-**Note:** `generate` uses `set DEBUG=1 && ...` which is Windows shell syntax; if you run it on Linux/macOS you’ll need to adapt (not documented in repo today).
+**Note:** `generate` uses `set DEBUG=1 && ...` which is Windows shell syntax; if you run it on Linux/macOS you'll need to adapt (not documented in repo today).
 
 ### Root `bw-api/package.json` (repo tooling) — versions and why they matter
 

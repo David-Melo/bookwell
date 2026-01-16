@@ -2,6 +2,7 @@
 
 **Updates (2026-01-16)**
 
+- Added Grafana/Loki centralized logging to key URLs table.
 - Added a deeper NestJS API deep-dive doc, including dependency/version reference.
 - Added a backend patterns doc (best-practice playbooks) and linked it.
 
@@ -46,6 +47,7 @@ Ports come from `bw-api/docker/.env` + `bw-api/docker/docker-compose.override.ym
 | **Nest API (direct)** | `http://localhost:${API_PUBLIC_PORT}` (default `9000`) | Container listens on `API_PRIVATE_PORT` (default `3000`) |
 | **Supertokens Core (direct)** | `http://localhost:${AUTH_PUBLIC_PORT}` (default `9001`) | Used by `AuthModule.forRoot` |
 | **Hasura Console container** | `http://localhost:9695` | Provided by override compose (`hasura-console`) |
+| **Grafana (centralized logs)** | `http://localhost:${GRAFANA_PUBLIC_PORT}` (default `3001`) or `https://logs.rockwellapp.com` | Credentials: `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` |
 | **MongoDB** | `mongodb://localhost:${MONGO_PUBLIC_PORT}` (default `9011`) | Used by `TestModule` |
 | **Postgres (Hasura)** | `postgres://localhost:${HASURA_POSTGRES_PUBLIC_PORT}` (default `9010`) | Data volume: `bw-api/data/pg-hasura/` |
 | **Postgres (Temporal)** | `postgres://localhost:${TEMPORAL_POSTGRES_PUBLIC_PORT}` (default `9012`) | Data volume: `bw-api/data/pg_temporal/` |
