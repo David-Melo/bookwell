@@ -1,2 +1,11 @@
 /bw-api/
-/bw-app/
+/bw-app/.claude/ledgers/
+.claude/steps/
+.claude/telemetry/
+.claude/thoughts/
+.claude/node_modules/
+.claude/settings.local.json
+.claude/data/agent-usage.jsonl
+.mcp.json
+.claude/cclsp.json
+.claude/ledgers/
