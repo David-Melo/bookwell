@@ -1,0 +1,11 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/workspace
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./.devcontainer/.p10k.zsh:/root/.p10k.zsh:ro
+    tty: true
+    stdin_open: true

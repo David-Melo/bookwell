@@ -1,0 +1,24 @@
+{
+    "name": "dev",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "dev",
+    "workspaceFolder": "/workspace",
+    "remoteUser": "root",
+  
+    // This is the magic to allow docker-outside-of-docker
+    "runArgs": [
+      "-v",
+      "/var/run/docker.sock:/var/run/docker.sock"
+    ],
+  
+    "overrideCommand": false,
+    "customizations": {
+      "vscode": {
+        "extensions": [
+          "ms-azuretools.vscode-docker",
+          "esbenp.prettier-vscode",
+          "dbaeumer.vscode-eslint"
+        ]
+      }
+    }
+  }
