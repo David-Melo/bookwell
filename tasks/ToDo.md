@@ -12,7 +12,7 @@ status: Todo
 - [ ] logo go to home #ui
 - [ ] booking rate type: hourly vs full #bookings #ui
 - [ ] booking rate prefix with dollar symbol #bookings #ui
-- [ ] #bookings ad invoice target fields #ui
+- [ ] #bookings add invoice target fields #ui
 - [ ] #bookings add invoice margin field #ui
 
 
