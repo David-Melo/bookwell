@@ -3,4 +3,4 @@
 	url = git@github.com:David-Melo/new-core-api.git
 [submodule "app"]
 	path = app
-	url = git@github.com:David-Melo/new-core-ui.gi.git
+	url = git@github.com:David-Melo/new-core-ui.git
