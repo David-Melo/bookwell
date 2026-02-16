@@ -1,8 +1,8 @@
-# Update AGENTS.md — Documentation Index Generator
+# Update CLAUDE.md — Documentation Index Generator
 
 ## Purpose
 
-Regenerate the `AGENTS.md` file in the repository root to serve as an up-to-date index and navigation guide for LLM agents working in this codebase.
+Regenerate the `CLAUDE.md` file in the repository root to serve as an up-to-date index and navigation guide for LLM agents working in this codebase.
 
 ## When to Run
 
@@ -22,8 +22,8 @@ Scan these locations for documentation files:
 ./docs/backend/       # Backend documentation
 ./docs/frontend/      # Frontend documentation  
 ./docs/               # Any other doc subdirectories
-./bw-app/*.md         # Frontend guides (IMPLEMENTATION_SUMMARY.md, INTEGRATION_GUIDE.md)
-./bw-api/*.md         # Backend root docs
+./app/*.md         # Frontend guides (IMPLEMENTATION_SUMMARY.md, INTEGRATION_GUIDE.md)
+./api/*.md         # Backend root docs
 ```
 
 For each `.md` file found:
@@ -102,12 +102,12 @@ From the patterns docs, identify the most important patterns to highlight:
 - Route configuration
 - And So On...
 
-### Step 5: Generate AGENTS.md
+### Step 5: Generate CLAUDE.md
 
-Write the updated `AGENTS.md` file with this structure:
+Write the updated `CLAUDE.md` file with this structure:
 
 ```markdown
-# AGENTS.md — LLM Agent Guide
+# CLAUDE.md — LLM Agent Guide
 
 [Brief intro - what this file is for]
 
@@ -234,7 +234,7 @@ After generating, verify:
 
 ## Output
 
-Write the complete updated `AGENTS.md` to the repository root, overwriting the existing file.
+Write the complete updated `CLAUDE.md` to the repository root, overwriting the existing file.
 
 Add a comment at the top of the file indicating when it was last updated:
 
@@ -256,8 +256,8 @@ find ./docs -name "*.md" -type f | sort
 ```
 
 Also check:
-- `./bw-app/*.md`
-- `./bw-api/*.md`
+- `./app/*.md`
+- `./api/*.md`
 - `./README.md` (if exists)
 
 ### 2. Read each doc file
@@ -269,17 +269,17 @@ For each file, read at least the first 100 lines to understand:
 
 ### 3. Read key source files for technology versions
 
-- `./bw-api/api/package.json` — Backend dependencies
-- `./bw-app/package.json` — Frontend dependencies
-- `./bw-api/docker/docker-compose.yml` — Docker services
+- `./api/api/package.json` — Backend dependencies
+- `./app/package.json` — Frontend dependencies
+- `./api/docker/docker-compose.yml` — Docker services
 
-### 4. Read existing AGENTS.md (if present)
+### 4. Read existing CLAUDE.md (if present)
 
 Preserve any custom sections or notes that aren't generated from docs.
 
 ### 5. Generate the updated file
 
-Following the structure above, generate a complete AGENTS.md.
+Following the structure above, generate a complete CLAUDE.md.
 
 ### 6. Verify all links
 
@@ -290,5 +290,5 @@ Ensure every doc path referenced actually exists.
 ## Notes
 
 - This command should be **idempotent** — running it multiple times produces the same output if docs haven't changed
-- The generated AGENTS.md should be **complete** — an agent should be able to use it without reading this command file
+- The generated CLAUDE.md should be **complete** — an agent should be able to use it without reading this command file
 - Focus on **discoverability** — the goal is to help agents find the right doc quickly, not to summarize all docs

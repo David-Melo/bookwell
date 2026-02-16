@@ -1,21 +1,21 @@
-### NestJS API deep dive — `bw-api/api`
+### NestJS API deep dive — `api/api`
 
 **Updates (2026-01-16)**
 
 - Added deeper explanation of the NestJS app structure and lifecycle.
-- Documented `bw-api/api/package.json` dependencies (with versions) and what each enables.
-- Documented `bw-api/package.json` tooling dependencies (with versions) that affect backend dev/release workflows.
+- Documented `api/api/package.json` dependencies (with versions) and what each enables.
+- Documented `api/package.json` tooling dependencies (with versions) that affect backend dev/release workflows.
 - Expanded documentation of `@golevelup/nestjs-hasura` (managed metadata generation + webhook endpoint).
 - Added references to `docs/backend/patterns.md` for day-to-day "how we do it" playbooks.
 
 ### What this service is responsible for
 
-The NestJS service (`bw-api/api/`) is the **high-trust "glue" service** in this system:
+The NestJS service (`api/api/`) is the **high-trust "glue" service** in this system:
 
-- **Auth**: Supertokens middleware + session verification + Hasura claims injection (`bw-api/api/src/auth/*`)
-- **Hasura event processing**: handles table insert/update/delete triggers via `@golevelup/nestjs-hasura` (`bw-api/api/src/*/*.service.ts`)
-- **Uploads**: authenticated endpoints that store/stream files from Dropbox (`bw-api/api/src/upload/*`, `bw-api/api/src/services/storage/*`)
-- **Temporal**: workflow client + worker bootstrapping (`bw-api/api/src/temporal/*`)
+- **Auth**: Supertokens middleware + session verification + Hasura claims injection (`api/api/src/auth/*`)
+- **Hasura event processing**: handles table insert/update/delete triggers via `@golevelup/nestjs-hasura` (`api/api/src/*/*.service.ts`)
+- **Uploads**: authenticated endpoints that store/stream files from Dropbox (`api/api/src/upload/*`, `api/api/src/services/storage/*`)
+- **Temporal**: workflow client + worker bootstrapping (`api/api/src/temporal/*`)
 - **A few utility endpoints**: `/`, `/test/*`, `/user/calendar/*` (see `docs/backend/api.md`)
 
 See also: `docs/backend/patterns.md` for best-practice playbooks (Hasura migrations/metadata/triggers + API module/service/worker patterns).
@@ -24,7 +24,7 @@ See also: `docs/backend/patterns.md` for best-practice playbooks (Hasura migrati
 
 #### Entrypoint and bootstrap
 
-- **Entrypoint**: `bw-api/api/src/main.ts`
+- **Entrypoint**: `api/api/src/main.ts`
   - Creates a `NestExpressApplication`
   - Enables CORS for `APP_HOST` only
   - Registers `SupertokensExceptionFilter` globally
@@ -32,7 +32,7 @@ See also: `docs/backend/patterns.md` for best-practice playbooks (Hasura migrati
 
 #### Root module composition (`AppModule`)
 
-Root wiring is in `bw-api/api/src/app.module.ts`:
+Root wiring is in `api/api/src/app.module.ts`:
 
 - `ConfigModule.forRoot({ isGlobal: true })` makes env config available everywhere.
 - `MongooseModule.forRootAsync(...)` configures Mongo using `MONGO_CONNECTION`.
@@ -59,8 +59,8 @@ That's why some modules are "providers only" even though they implement real bus
 
 - **Class providers**: typical `@Injectable()` services (e.g. `UserService`, `MailService`, `StorageService`)
 - **Factory providers**: used for clients that need env secrets and caching:
-  - Dropbox client provider `StorageProvider` in `bw-api/api/src/services/storage/storage.provider.ts`
-  - Temporal client provider `TemporalProvider` in `bw-api/api/src/temporal/temporal.provider.ts`
+  - Dropbox client provider `StorageProvider` in `api/api/src/services/storage/storage.provider.ts`
+  - Temporal client provider `TemporalProvider` in `api/api/src/temporal/temporal.provider.ts`
 
 #### Auth enforcement patterns
 
@@ -87,7 +87,7 @@ The package registers a Nest controller internally (not in this repo's `src/**.c
 - Default controller prefix: `hasura`
 - Default events endpoint: `POST /hasura/events`
 
-In this repo, `bw-api/docker/.env` sets:
+In this repo, `api/docker/.env` sets:
 
 - `API_HASURA_EVENT_ENDPOINT=http://api:3000/hasura/events`
 
@@ -95,18 +95,18 @@ So the default endpoint matches the configured webhook URL.
 
 #### 2) Runtime: how requests are authenticated
 
-`HasuraModule.forRoot(...)` in `bw-api/api/src/app.module.ts` configures:
+`HasuraModule.forRoot(...)` in `api/api/src/app.module.ts` configures:
 
 - `webhookConfig.secretHeader`: header name to check (from env `API_HASURA_SECRET_NAME`)
 - `webhookConfig.secretFactory`: expected value (from env `API_HASURA_SECRET`)
 
-On the Hasura side, metadata YAML currently sends header `api-auth: <API_HASURA_SECRET>` (example: `bw-api/data/hasura/metadata/databases/default/tables/public_users.yaml`).
+On the Hasura side, metadata YAML currently sends header `api-auth: <API_HASURA_SECRET>` (example: `api/data/hasura/metadata/databases/default/tables/public_users.yaml`).
 
 **Important:** Ensure `API_HASURA_SECRET_NAME=api-auth` so the Nest verifier is looking at the same header Hasura is sending.
 
 #### 3) Dev-time: auto-generating/merging Hasura metadata from decorators
 
-When `NODE_ENV === 'development'`, this repo enables `managedMetaDataConfig` in `bw-api/api/src/app.module.ts`:
+When `NODE_ENV === 'development'`, this repo enables `managedMetaDataConfig` in `api/api/src/app.module.ts`:
 
 - `metadataVersion: 'v3'`
 - `dirPath: '/opt/hasura/metadata'` (this is the Hasura metadata directory mounted into the `api` container via compose)
@@ -119,24 +119,24 @@ Per the package docs/types, `managedMetaDataConfig` is intended for **developmen
 - `@TrackedHasuraEventHandler({ triggerName, tableName, definition, ... })`
 - (also supported by the package, though not used in this repo today) `@TrackedHasuraScheduledEventHandler(...)` for cron triggers
 
-**Important operational detail:** generating/merging metadata files is not the same as applying them to Hasura. In this repo, applying metadata is typically done via the `hasura-console` container (`bw-api/docker/hasura-console/run.sh`) using `hasura metadata apply`.
+**Important operational detail:** generating/merging metadata files is not the same as applying them to Hasura. In this repo, applying metadata is typically done via the `hasura-console` container (`api/docker/hasura-console/run.sh`) using `hasura metadata apply`.
 
 ##### What files it writes/merges in *this* repo (Hasura metadata v3)
 
 This repo's Hasura metadata directory is **metadata v3** and lives at:
 
-- `bw-api/data/hasura/metadata/` (contains `version.yaml`, `cron_triggers.yaml`, and `databases/`)
+- `api/data/hasura/metadata/` (contains `version.yaml`, `cron_triggers.yaml`, and `databases/`)
 
 Within that directory:
 
-- **Metadata version marker**: `bw-api/data/hasura/metadata/version.yaml` (`version: 3`)
-- **Database sources**: `bw-api/data/hasura/metadata/databases/databases.yaml`
+- **Metadata version marker**: `api/data/hasura/metadata/version.yaml` (`version: 3`)
+- **Database sources**: `api/data/hasura/metadata/databases/databases.yaml`
   - Includes the tables and functions entrypoints:
     - `tables: "!include default/tables/tables.yaml"`
     - `functions: "!include default/functions/functions.yaml"`
-- **Tables entrypoint**: `bw-api/data/hasura/metadata/databases/default/tables/tables.yaml`
+- **Tables entrypoint**: `api/data/hasura/metadata/databases/default/tables/tables.yaml`
   - This is an include-list of per-table YAML files like `public_users.yaml`, `public_bookings.yaml`, etc.
-- **Scheduled triggers**: `bw-api/data/hasura/metadata/cron_triggers.yaml` (currently empty list `[]`)
+- **Scheduled triggers**: `api/data/hasura/metadata/cron_triggers.yaml` (currently empty list `[]`)
 
 Per the `@golevelup/nestjs-hasura` docs, when `managedMetaDataConfig` is enabled it will generate/merge Hasura metadata for:
 
@@ -145,18 +145,18 @@ Per the `@golevelup/nestjs-hasura` docs, when `managedMetaDataConfig` is enabled
 
 Practical implications for this repo:
 
-- If you add/change a `@TrackedHasuraEventHandler(...)` decorator (trigger name, table name, event type/columns, retry config), you should expect **YAML diffs under `bw-api/data/hasura/metadata/databases/default/tables/`** when the app boots in development with managed metadata enabled.
+- If you add/change a `@TrackedHasuraEventHandler(...)` decorator (trigger name, table name, event type/columns, retry config), you should expect **YAML diffs under `api/data/hasura/metadata/databases/default/tables/`** when the app boots in development with managed metadata enabled.
 - This can **overlap** with hand-edited metadata: the generated/merged trigger config must remain consistent with what's already committed in those table YAML files (including the header name/value conventions used by your Hasura instance).
-- Because `dirPath` points into a **mounted volume** (`/opt/hasura/metadata` inside the `api` container), any generated metadata changes will persist to the host folder `bw-api/data/hasura/metadata/` and should be reviewed/committed intentionally.
+- Because `dirPath` points into a **mounted volume** (`/opt/hasura/metadata` inside the `api` container), any generated metadata changes will persist to the host folder `api/data/hasura/metadata/` and should be reviewed/committed intentionally.
 
 #### 4) Application: which handlers exist
 
 Handlers are registered via `@TrackedHasuraEventHandler(...)` decorators in services, for example:
-   - `bw-api/api/src/user/user.service.ts` (`user-created`, `user-updated`, `user-deleted`)
-   - `bw-api/api/src/tenant/tenant.service.ts`
-   - `bw-api/api/src/document/document.service.ts`
-   - `bw-api/api/src/booking/booking.service.ts`
-   - `bw-api/api/src/series/series.service.ts`
+   - `api/api/src/user/user.service.ts` (`user-created`, `user-updated`, `user-deleted`)
+   - `api/api/src/tenant/tenant.service.ts`
+   - `api/api/src/document/document.service.ts`
+   - `api/api/src/booking/booking.service.ts`
+   - `api/api/src/series/series.service.ts`
 
 **Operational implication:** if the Nest service is down or rejecting the webhook secret header, Hasura will retry and side effects won't happen.
 
@@ -166,12 +166,12 @@ This repo runs **both**:
 
 - A **Temporal client** in the Nest DI container (`TemporalProvider`, consumed by `TemporalService`)
 - A **Temporal worker process** that runs separately from the HTTP server:
-  - `bw-api/api/src/temporal/temporal.worker.ts`
-  - Started in Docker via PM2 (see `bw-api/api/pm2.json`)
+  - `api/api/src/temporal/temporal.worker.ts`
+  - Started in Docker via PM2 (see `api/api/pm2.json`)
 
-### `bw-api/api/package.json` (Nest service) — versions and why they matter
+### `api/api/package.json` (Nest service) — versions and why they matter
 
-The Nest service is `bw-api/api/` with package name `pcapi` version `0.0.1` (`bw-api/api/package.json`).
+The Nest service is `api/api/` with package name `pcapi` version `0.0.1` (`api/api/package.json`).
 
 #### Runtime dependencies
 
@@ -215,13 +215,13 @@ The Nest service is `bw-api/api/` with package name `pcapi` version `0.0.1` (`bw
 | `ts-node` | `^10.9.2` | Runs TypeScript directly (Temporal worker script uses it) |
 | `ts-jest` / `jest` / `supertest` | `^29.2.5` / `^29.7.0` / `^7.0.0` | Unit/e2e testing stack |
 | `eslint` + `typescript-eslint` + `prettier` | `^9.18.0` / `^8.20.0` / `^3.4.2` | Lint/format |
-| `@graphql-codegen/*` + `graphql` | `^5.0.6` / `^16.11.0` | Generates typed Hasura client (`bw-api/api/src/hasura/_types.ts`) |
+| `@graphql-codegen/*` + `graphql` | `^5.0.6` / `^16.11.0` | Generates typed Hasura client (`api/api/src/hasura/_types.ts`) |
 | `@swc/*` | `^0.6.0` / `^1.10.7` | Fast TS/JS tooling (present; confirm actual integration before depending on it) |
 | `@types/*` | (various) | Type definitions for Node/Express/Jest/etc. |
 
 #### Scripts that matter operationally
 
-From `bw-api/api/package.json`:
+From `api/api/package.json`:
 
 - `start`, `start:dev`, `start:prod`: standard Nest lifecycle
 - `worker:start`: runs the Temporal worker (`ts-node src/temporal/temporal.worker.ts`)
@@ -229,9 +229,9 @@ From `bw-api/api/package.json`:
 
 **Note:** `generate` uses `set DEBUG=1 && ...` which is Windows shell syntax; if you run it on Linux/macOS you'll need to adapt (not documented in repo today).
 
-### Root `bw-api/package.json` (repo tooling) — versions and why they matter
+### Root `api/package.json` (repo tooling) — versions and why they matter
 
-`bw-api/package.json` is a small tool package for release/versioning:
+`api/package.json` is a small tool package for release/versioning:
 
 | Package | Version | Purpose |
 | --- | --- | --- |

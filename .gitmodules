@@ -1,0 +1,6 @@
+[submodule "api"]
+	path = api
+	url = git@github.com:David-Melo/new-core-api.git
+[submodule "app"]
+	path = app
+	url = git@github.com:David-Melo/new-core-ui.gi.git

@@ -1,4 +1,4 @@
-# Frontend Dependencies — `bw-app`
+# Frontend Dependencies — `app`
 
 ## Overview
 

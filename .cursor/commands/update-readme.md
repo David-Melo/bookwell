@@ -8,7 +8,7 @@ Generate or update the root `README.md` file to provide a welcoming, accessible 
 
 **Tone**: Friendly, approachable, concise — not overly technical
 
-**Contrast with AGENTS.md**: The AGENTS.md is a detailed index optimized for LLM agents. The README.md should be scannable, visual, and answer "what is this and how do I get started?" quickly.
+**Contrast with CLAUDE.md**: The CLAUDE.md is a detailed index optimized for LLM agents. The README.md should be scannable, visual, and answer "what is this and how do I get started?" quickly.
 
 ---
 
@@ -20,9 +20,9 @@ Read these files to understand the project:
 
 1. `docs/backend/README.md` — Backend overview
 2. `docs/frontend/README.md` — Frontend overview
-3. `bw-api/docker/docker-compose.yml` — What services exist
-4. `bw-app/package.json` — Frontend scripts
-5. `AGENTS.md` — Can reference for accurate technical details
+3. `api/docker/docker-compose.yml` — What services exist
+4. `app/package.json` — Frontend scripts
+5. `CLAUDE.md` — Can reference for accurate technical details
 
 ### Step 2: Structure the README
 
@@ -138,8 +138,8 @@ For each doc, write a one-line friendly description (not the filename).
 
 This monorepo contains everything you need:
 
-- **`bw-api/`** — Backend services (GraphQL API, authentication, file storage, workflows)
-- **`bw-app/`** — Frontend application (React-based admin dashboard)
+- **`api/`** — Backend services (GraphQL API, authentication, file storage, workflows)
+- **`app/`** — Frontend application (React-based admin dashboard)
 - **`docs/`** — Comprehensive documentation
 
 ---
@@ -155,7 +155,7 @@ This monorepo contains everything you need:
 ### 1. Start the Backend
 
 ```bash
-cd bw-api/docker
+cd api/docker
 cp example.env .env          # Configure your environment
 docker compose -f docker-compose.yml -f docker-compose.override.yml up -d --build
 ```
@@ -165,7 +165,7 @@ This starts: Hasura GraphQL, NestJS API, PostgreSQL, Supertokens auth, and more.
 ### 2. Start the Frontend
 
 ```bash
-cd bw-app
+cd app
 yarn install
 cp example.env .env          # Configure your environment  
 yarn dev
@@ -181,11 +181,11 @@ Open [https://app.rockwellapp.com:5173](https://app.rockwellapp.com:5173) in you
 
 ```
 rockwell/
-├── 📁 bw-api/          # Backend
+├── 📁 api/          # Backend
 │   ├── api/            # NestJS service
 │   ├── data/           # Database schemas & migrations
 │   └── docker/         # Docker Compose setup
-├── 📁 bw-app/          # Frontend
+├── 📁 app/          # Frontend
 │   └── src/            # React application
 └── 📁 docs/            # Documentation
     ├── backend/        # Backend guides
@@ -226,7 +226,7 @@ rockwell/
 
 - [Backend Glossary](docs/backend/glossary.md) — Backend terminology
 - [Frontend Glossary](docs/frontend/glossary.md) — Frontend terminology
-- [AGENTS.md](AGENTS.md) — Detailed index for AI assistants
+- [CLAUDE.md](CLAUDE.md) — Detailed index for AI assistants
 
 ---
 
@@ -286,8 +286,8 @@ rockwell/
 Write three README files:
 
 1. **`README.md`** (root) — Project overview, links to both apps
-2. **`bw-api/README.md`** — Backend-specific overview
-3. **`bw-app/README.md`** — Frontend-specific overview
+2. **`api/README.md`** — Backend-specific overview
+3. **`app/README.md`** — Frontend-specific overview
 
 Include a timestamp comment at the top of each:
 
@@ -297,7 +297,7 @@ Include a timestamp comment at the top of each:
 
 ---
 
-## Scoped README: `bw-api/README.md`
+## Scoped README: `api/README.md`
 
 **Important**: Preserve the existing badge at the top of the file.
 
@@ -340,7 +340,7 @@ Structure:
 
 ---
 
-## Scoped README: `bw-app/README.md`
+## Scoped README: `app/README.md`
 
 Replace the generic Vite template content entirely.
 
@@ -391,6 +391,6 @@ Structure:
 - [ ] Is the tone friendly and welcoming?
 - [ ] Is it scannable (short paragraphs, bullets, tables)?
 - [ ] Does it avoid duplicating content from other docs?
-- [ ] Does `bw-api/README.md` preserve the existing badge?
-- [ ] Does `bw-app/README.md` replace the Vite template content?
+- [ ] Does `api/README.md` preserve the existing badge?
+- [ ] Does `app/README.md` replace the Vite template content?
 - [ ] Do scoped READMEs link to their respective docs folders?

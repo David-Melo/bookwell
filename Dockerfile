@@ -9,7 +9,6 @@ RUN apt-get update && \
     apt-get install -y \
         curl git ca-certificates \
         build-essential \
-        docker.io \
         zsh \
         ripgrep \
         fd-find \
@@ -17,6 +16,15 @@ RUN apt-get update && \
         htop \
         unzip wget \
         && rm -rf /var/lib/apt/lists/*
+
+# Install Docker CLI + Compose from Docker's official repo (includes compose by default)
+RUN install -m 0755 -d /etc/apt/keyrings && \
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc && \
+    chmod a+r /etc/apt/keyrings/docker.asc && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list && \
+    apt-get update && \
+    apt-get install -y docker-ce-cli docker-compose-plugin && \
+    rm -rf /var/lib/apt/lists/*
 
 # Install fzf via git (includes proper shell integration)
 RUN git clone --depth 1 https://github.com/junegunn/fzf.git /root/.fzf && \
@@ -52,8 +60,14 @@ RUN sed -i '1i\# Enable Powerlevel10k instant prompt\nif [[ -r "${XDG_CACHE_HOME
     echo '# Load Powerlevel10k config' >> /root/.zshrc && \
     echo '[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh' >> /root/.zshrc
 
+# Install Claude CLI
+RUN curl -fsSL https://claude.ai/install.sh | bash
+
 # Install Node LTS via nvm
 RUN bash -c "source $NVM_DIR/nvm.sh && nvm install --lts"
+
+# Install Yarn (v1 Classic)
+RUN bash -c "source $NVM_DIR/nvm.sh && npm install -g yarn"
 
 # Set zsh as default shell
 RUN chsh -s $(which zsh)

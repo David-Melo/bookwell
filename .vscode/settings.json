@@ -1,0 +1,45 @@
+{
+    "window.title": "[BW] ${rootNameShort} ${separator} ${dirty} ${activeFolderMedium}/${activeEditorShort}",
+    "npm.autoDetect": "on",
+    "workbench.colorCustomizations": {
+        "activityBar.background": "#064d26",
+        "titleBar.activeBackground": "#104e0d",
+        "titleBar.activeForeground": "#FFFFFF"
+    },
+    "files.watcherExclude": {
+        "**/.git/objects/**": true,
+        "**/.git/subtree-cache/**": true,
+        "**/node_modules/*/**": true,
+        "**/data/pg_auth/*/**": true,
+        "**/data/pg_hasura/*/**": true,
+    },
+    "containers.commands.composeUp": [
+        {
+            "label": "Launch Dev Container on Host Machine",
+            "template": "docker compose -p rockwell -f ./docker-compose.yml up -d"
+        },
+        {
+            "label": "Launch API",
+            "template": "docker compose -p rockwell -f ./api/docker/docker-compose.yml -f ./api/docker/docker-compose.container.yml up -d"
+        },
+        {
+            "label": "Launch API Attached",
+            "template": "docker compose -p rockwell -f ./api/docker/docker-compose.yml -f ./api/docker/docker-compose.container.yml up"
+        },
+        {
+            "label": "Build Dev Container on Host Machine",
+            "template": "docker compose -p rockwell -f ./docker-compose.yml build"
+        },
+        {
+            "label": "Build API on Dev Container",
+            "template": "docker compose -p rockwell -f ./api/docker/docker-compose.yml -f ./api/docker/docker-compose.container.yml build"
+        }
+    ],
+    "console-ninja.logCaptureOptions": {
+        "internalModule": [
+            "**/utils/logger.ts",
+            "**/logger.ts",
+            "app/src/utils/logger.ts"
+        ]
+    }
+}

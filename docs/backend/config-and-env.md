@@ -1,4 +1,4 @@
-### Configuration & environment — `bw-api`
+### Configuration & environment — `api`
 
 **Updates (2026-01-16)**
 
@@ -11,11 +11,11 @@ This doc describes how configuration is supplied to the stack and which environm
 ### Sources of configuration
 
 - **Docker Compose env file(s)**:
-  - Local: `bw-api/docker/.env`
-  - Staging: `bw-api/docker/staging.env`
+  - Local: `api/docker/.env`
+  - Staging: `api/docker/staging.env`
 - **Nest config loading**:
-  - `ConfigModule.forRoot({ isGlobal: true })` in `bw-api/api/src/app.module.ts` loads environment variables into `process.env` / `ConfigService`.
-  - Mongo URI is read via `ConfigService.get('MONGO_CONNECTION')` in `bw-api/api/src/app.module.ts`.
+  - `ConfigModule.forRoot({ isGlobal: true })` in `api/api/src/app.module.ts` loads environment variables into `process.env` / `ConfigService`.
+  - Mongo URI is read via `ConfigService.get('MONGO_CONNECTION')` in `api/api/src/app.module.ts`.
 
 ### Config precedence (what wins)
 
@@ -60,7 +60,7 @@ Values below are *names and meaning* (do not treat the committed `.env` values a
 | `HASURA_GRAPHQL_UNAUTHORIZED_ROLE` | `hasura` | Anonymous role (default in env is `guest`) |
 | `HASURA_GRAPHQL_JWT_SECRET` | `hasura` | JWT validation config (in env, points to a JWKS URL under the Nest API’s `/auth` base path) |
 
-**Note:** The repo config `bw-api/data/hasura/config.yaml` has `insecure_skip_tls_verify: true`, which is risky for non-local use.
+**Note:** The repo config `api/data/hasura/config.yaml` has `insecure_skip_tls_verify: true`, which is risky for non-local use.
 
 #### Hasura event triggers (Hasura → Nest)
 
@@ -72,12 +72,12 @@ Values below are *names and meaning* (do not treat the committed `.env` values a
 
 **Where this is wired:**
 
-- Nest Hasura module config: `bw-api/api/src/app.module.ts` (`webhookConfig` + `managedMetaDataConfig`)
-- Metadata event triggers: `bw-api/data/hasura/metadata/databases/default/tables/public_*.yaml`
+- Nest Hasura module config: `api/api/src/app.module.ts` (`webhookConfig` + `managedMetaDataConfig`)
+- Metadata event triggers: `api/data/hasura/metadata/databases/default/tables/public_*.yaml`
 
 **Important:** In the checked-in Hasura metadata YAML, the webhook header name is hardcoded to `api-auth` (example: `public_users.yaml`). Hasura will send `api-auth: <API_HASURA_SECRET>`. Ensure `API_HASURA_SECRET_NAME` is also set to `api-auth` (or adjust metadata accordingly).
 
-**Where the webhook is received:** the route is provided by `@golevelup/nestjs-hasura` (not by a controller file in this repo). The default endpoint is `POST /hasura/events`, which matches the default `API_HASURA_EVENT_ENDPOINT` template in `bw-api/docker/.env`.
+**Where the webhook is received:** the route is provided by `@golevelup/nestjs-hasura` (not by a controller file in this repo). The default endpoint is `POST /hasura/events`, which matches the default `API_HASURA_EVENT_ENDPOINT` template in `api/docker/.env`.
 
 See also: `docs/backend/patterns.md` → “Hasura event triggers → Nest handlers”.
 
@@ -135,10 +135,10 @@ Auth Postgres:
 | `GRAFANA_ADMIN_PASSWORD` | `grafana` | Admin password for Grafana UI login |
 | `GRAFANA_PUBLIC_PORT` | compose override | Host port mapping for Grafana (defaults to `3001`) |
 
-**Note:** Loki and Promtail do not require additional environment variables; they use configuration files mounted into the containers (`bw-api/docker/loki/loki-config.yml` and `bw-api/docker/promtail/promtail-config.yml`).
+**Note:** Loki and Promtail do not require additional environment variables; they use configuration files mounted into the containers (`api/docker/loki/loki-config.yml` and `api/docker/promtail/promtail-config.yml`).
 
 ### Dangerous / production-inappropriate settings (observed)
 
-- **Committed secrets**: `bw-api/docker/.env` includes tokens/keys (Dropbox, SendGrid, etc.). Do not use as-is.
+- **Committed secrets**: `api/docker/.env` includes tokens/keys (Dropbox, SendGrid, etc.). Do not use as-is.
 - **Hasura dev features**: `HASURA_GRAPHQL_ENABLE_CONSOLE=true` and `HASURA_GRAPHQL_DEV_MODE=true` are enabled in env templates.
-- **TLS skipping**: `bw-api/data/hasura/config.yaml` sets `insecure_skip_tls_verify: true`.
+- **TLS skipping**: `api/data/hasura/config.yaml` sets `insecure_skip_tls_verify: true`.

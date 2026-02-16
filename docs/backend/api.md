@@ -1,4 +1,4 @@
-### API — `bw-api`
+### API — `api`
 
 **Updates (2026-01-16)**
 
@@ -15,7 +15,7 @@ This backend exposes **two** main HTTP surfaces:
 
 | Domain | Method | Path | Auth | Notes |
 | --- | --- | --- | --- | --- |
-| **Hasura GraphQL** | POST | `/v1/graphql` | JWT (Hasura-configured) | On `hasura` service (`bw-api/docker/docker-compose.yml`) |
+| **Hasura GraphQL** | POST | `/v1/graphql` | JWT (Hasura-configured) | On `hasura` service (`api/docker/docker-compose.yml`) |
 | **Nest root** | GET | `/` | None | Returns `"Hello World!"` (`app.controller.ts`) |
 | **Uploads** | POST | `/upload/process` | **Required** (Supertokens session) | multipart upload; returns `{ url }` |
 | **Uploads** | POST | `/upload/revert` | **Required** | deletes object by url |
@@ -30,13 +30,13 @@ This backend exposes **two** main HTTP surfaces:
 | **Test** | PATCH | `/test/:id` | None | updates Mongo document |
 | **Test** | GET | `/test/run/:id` | None | starts a Temporal workflow |
 | **Auth (Supertokens)** | *varies* | `/auth/*` | Session cookies | Provided by Supertokens middleware (not implemented as Nest controllers) |
-| **Hasura events** | POST | `/hasura/events` (default) | Secret header | Implemented by `@golevelup/nestjs-hasura`; `API_HASURA_EVENT_ENDPOINT` is set to this path in `bw-api/docker/.env` |
+| **Hasura events** | POST | `/hasura/events` (default) | Secret header | Implemented by `@golevelup/nestjs-hasura`; `API_HASURA_EVENT_ENDPOINT` is set to this path in `api/docker/.env` |
 
 ### NestJS API details
 
 Base facts:
 
-- App bootstrap: `bw-api/api/src/main.ts`
+- App bootstrap: `api/api/src/main.ts`
 - No global prefix is configured → paths are rooted at `/`.
 - CORS allows only `APP_HOST` and includes Supertokens CORS headers.
 - For NestJS structure, dependency graph, and package versions: `docs/backend/nestjs-api.md`.
@@ -44,7 +44,7 @@ Base facts:
 
 #### `GET /`
 
-- **Handler**: `bw-api/api/src/app.controller.ts`
+- **Handler**: `api/api/src/app.controller.ts`
 - **Response**: plain string `"Hello World!"`
 
 Example:
@@ -55,7 +55,7 @@ curl -sS http://localhost:9000/
 
 #### Uploads (`/upload/*`)
 
-All upload endpoints require a valid Supertokens session (`@UseGuards(new AuthGuard())` in `bw-api/api/src/upload/upload.controller.ts`).
+All upload endpoints require a valid Supertokens session (`@UseGuards(new AuthGuard())` in `api/api/src/upload/upload.controller.ts`).
 
 **POST `/upload/process`**
 
@@ -92,7 +92,7 @@ curl -sS -X POST "http://localhost:9000/upload/process" \
 
 #### User calendar (`GET /user/calendar/:userId`)
 
-- **Handler**: `bw-api/api/src/user/user.controller.ts`
+- **Handler**: `api/api/src/user/user.controller.ts`
 - **Behavior**: queries Hasura for user + bookings and returns an iCalendar (`text/calendar`) feed.
 
 Example:
@@ -107,9 +107,9 @@ These endpoints are useful for verifying Mongo + Temporal wiring.
 
 Handlers:
 
-- Controller: `bw-api/api/src/test/test.controller.ts`
-- Mongo schema: `bw-api/api/src/test/test.schema.ts`
-- Service: `bw-api/api/src/test/test.service.ts` (calls `TemporalService.start(...)`)
+- Controller: `api/api/src/test/test.controller.ts`
+- Mongo schema: `api/api/src/test/test.schema.ts`
+- Service: `api/api/src/test/test.service.ts` (calls `TemporalService.start(...)`)
 
 Example flow:
 
@@ -140,4 +140,4 @@ curl -sS "http://localhost:8080/v1/graphql" \
 ### Error formats and conventions
 
 - **Nest**: no single consistent error envelope was found; errors come from Nest exceptions and Supertokens middleware.
-- **Hasura**: standard Hasura GraphQL error format (see Hasura docs); permissions are configured via metadata YAML under `bw-api/data/hasura/metadata/`.
+- **Hasura**: standard Hasura GraphQL error format (see Hasura docs); permissions are configured via metadata YAML under `api/data/hasura/metadata/`.

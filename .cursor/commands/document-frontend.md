@@ -1,25 +1,25 @@
-# Frontend Documentation (Senior-Quality) — `bw-app`
+# Frontend Documentation (Senior-Quality) — `app`
 
 ## Mode selection: create vs update (always do this first)
 Before analyzing code, **scan for existing frontend documentation** under:
 - `./docs/frontend/`
 - `./docs/` (anything frontend-related)
-- root `README.md` and `./bw-app/README*` (if present)
+- root `README.md` and `./app/README*` (if present)
 
 ### Repo boundary (important)
-Treat `./bw-app` as **its own repository** (it is not a monorepo). When you reference git state, scripts, or README content, do so **from within `./bw-app`** unless explicitly documenting cross-repo integration.
+Treat `./app` as **its own repository** (it is not a monorepo). When you reference git state, scripts, or README content, do so **from within `./app`** unless explicitly documenting cross-repo integration.
 
 Then choose a mode:
 - **Create mode (no existing docs)**: generate the deliverables listed below from scratch.
 - **Update mode (docs already exist)**: treat existing docs as the baseline and **update them in place**.
 
 ### Update mode rules (make it safe to rerun continuously)
-- **Start by reading uncommitted git state (inside `./bw-app`)**:
+- **Start by reading uncommitted git state (inside `./app`)**:
   - staged changes: `git diff --cached`
   - unstaged changes: `git diff`
   - file list summary: `git status`
   - Use this to decide *what docs must change* (components/state/routes/config/patterns), and to avoid unrelated doc churn.
-  - If `./bw-app` is not a git repo or git metadata is unavailable, explicitly note that and proceed by scanning files normally.
+  - If `./app` is not a git repo or git metadata is unavailable, explicitly note that and proceed by scanning files normally.
 - **Preserve stable structure and filenames** unless there's a strong reason to change (if you change structure, explain why in the docs).
 - **Minimize churn**: avoid rewriting whole files if only a small section is outdated.
 - **Update what changed**: reconcile docs against current source-of-truth (package.json, vite.config, state modules, components, routes).
@@ -30,7 +30,7 @@ Then choose a mode:
   - what is still unknown / needs verification (if any)
 
 ## Mission
-Produce **accurate, actionable, maintainable frontend documentation** for `./bw-app` as if you were the lead engineer onboarding a new team member who must ship changes safely.
+Produce **accurate, actionable, maintainable frontend documentation** for `./app` as if you were the lead engineer onboarding a new team member who must ship changes safely.
 
 This is not a summary. It is a **source-of-truth** that other agents and humans can use to:
 - run the app locally
@@ -72,7 +72,7 @@ If you discover major subsystems (state machines, calendar system, file uploads,
 ## Investigation workflow (do this in order)
 
 ### 1) Map the repository topology
-Scan `./bw-app` and produce a concise map:
+Scan `./app` and produce a concise map:
 - the major folders and what they do
 - the entrypoints (main.tsx, App.tsx, index.html)
 - where configuration is loaded (vite.config.ts, env files)
@@ -80,7 +80,7 @@ Scan `./bw-app` and produce a concise map:
 - where routing is configured
 
 ### 2) Build & development overview (top-level truth)
-Inspect `./bw-app/package.json` and build config to answer:
+Inspect `./app/package.json` and build config to answer:
 - **What scripts exist?** (dev, build, preview, lint, codegen, etc.)
 - **Key dependencies**: React version, UI framework, state management, routing, GraphQL client
 - **Dev server configuration**: host, port, HTTPS, proxy settings
@@ -88,7 +88,7 @@ Inspect `./bw-app/package.json` and build config to answer:
 - **How to run**: copy/paste commands for dev and production build
 
 ### 2.5) Dependencies deep dive (critical for maintenance)
-Inspect `./bw-app/package.json` thoroughly and document **every dependency**:
+Inspect `./app/package.json` thoroughly and document **every dependency**:
 
 **For each production dependency (`dependencies`):**
 - Package name and exact version
@@ -136,7 +136,7 @@ Find how config is loaded (env files, vite.config, import.meta.env):
 - identify any `example.env` or template patterns; if missing, note it
 
 ### 4) State management deep dive
-Inspect `./bw-app/src/state` and related code:
+Inspect `./app/src/state` and related code:
 - **Architecture**: what library (Overmind, Redux, Zustand, etc.)
 - **Module pattern**: how state is organized into domains
 - **Data flow**: actions → mutations → state → derived
@@ -155,7 +155,7 @@ Inspect GraphQL-related files:
 - how to regenerate types
 
 ### 6) Routing structure
-Inspect `./bw-app/src/routes` and navigation:
+Inspect `./app/src/routes` and navigation:
 - **Router library**: which router, version
 - **Route configuration**: how routes are defined (declarative vs config objects)
 - **Layout hierarchy**: nested layouts, outlet patterns
@@ -172,7 +172,7 @@ If auth exists, document:
 - how to test auth locally
 
 ### 8) Component architecture
-Inspect `./bw-app/src/components` and `./bw-app/src/screens`:
+Inspect `./app/src/components` and `./app/src/screens`:
 - **UI framework**: Mantine, MUI, Chakra, Tailwind, etc.
 - **Component hierarchy**: screens vs components vs layouts
 - **Naming conventions**: file naming, component naming
@@ -189,7 +189,7 @@ Inspect theme configuration:
 - how to modify the theme
 
 ### 10) Tooling (developer ergonomics)
-Inspect `./bw-app/tools` and root scripts:
+Inspect `./app/tools` and root scripts:
 - **Module generator**: what it generates, how to use it
 - **Code generation**: GraphQL codegen, other generators
 - **Linting/formatting**: ESLint, Prettier config
@@ -307,7 +307,7 @@ Structure the patterns doc as a **developer playbook** — when someone asks "ho
 
 **File naming:** `<name>/index.ts`, `<name>/actions.ts`, etc.
 
-**Canonical example:** `bw-app/src/state/bookings/`
+**Canonical example:** `app/src/state/bookings/`
 
 ### Structure
 
@@ -354,7 +354,7 @@ Structure the patterns doc as a **developer playbook** — when someone asks "ho
 **Required structure:**
 
 ```markdown
-# Frontend Dependencies — `bw-app`
+# Frontend Dependencies — `app`
 
 ## Overview
 - Total production dependencies: [count]

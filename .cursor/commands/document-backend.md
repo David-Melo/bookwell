@@ -1,25 +1,25 @@
-# Backend Documentation (Senior-Quality) — `bw-api`
+# Backend Documentation (Senior-Quality) — `api`
 
 ## Mode selection: create vs update (always do this first)
 Before analyzing code, **scan for existing backend documentation** under:
 - `./docs/backend/`
 - `./docs/` (anything backend-related)
-- root `README.md` and `./bw-api/README*` (if present)
+- root `README.md` and `./api/README*` (if present)
 
 ### Repo boundary (important)
-Treat `./bw-api` as **its own repository** (it is not a monorepo). When you reference git state, scripts, or README content, do so **from within `./bw-api`** unless explicitly documenting cross-repo integration.
+Treat `./api` as **its own repository** (it is not a monorepo). When you reference git state, scripts, or README content, do so **from within `./api`** unless explicitly documenting cross-repo integration.
 
 Then choose a mode:
 - **Create mode (no existing docs)**: generate the deliverables listed below from scratch.
 - **Update mode (docs already exist)**: treat existing docs as the baseline and **update them in place**.
 
 ### Update mode rules (make it safe to rerun continuously)
-- **Start by reading uncommitted git state (inside `./bw-api`)**:
+- **Start by reading uncommitted git state (inside `./api`)**:
   - staged changes: `git diff --cached`
   - unstaged changes: `git diff`
   - file list summary: `git status`
   - Use this to decide *what docs must change* (endpoints/config/services/data/ops), and to avoid unrelated doc churn.
-  - If `./bw-api` is not a git repo or git metadata is unavailable, explicitly note that and proceed by scanning files normally.
+  - If `./api` is not a git repo or git metadata is unavailable, explicitly note that and proceed by scanning files normally.
 - **Preserve stable structure and filenames** unless there's a strong reason to change (if you change structure, explain why in the docs).
 - **Minimize churn**: avoid rewriting whole files if only a small section is outdated.
 - **Update what changed**: reconcile docs against current source-of-truth (docker/compose, config loaders, API routes, data layer).
@@ -30,7 +30,7 @@ Then choose a mode:
   - what is still unknown / needs verification (if any)
 
 ## Mission
-Produce **accurate, actionable, maintainable backend documentation** for `./bw-api` as if you were the lead engineer onboarding a new team member who must ship changes safely.
+Produce **accurate, actionable, maintainable backend documentation** for `./api` as if you were the lead engineer onboarding a new team member who must ship changes safely.
 
 This is not a summary. It is a **source-of-truth** that other agents and humans can use to:
 - run the system locally
@@ -69,17 +69,17 @@ If you discover major subsystems (queues, workers, websockets, cron jobs, third-
 
 ## Investigation workflow (do this in order)
 ### 1) Map the repository topology
-Scan `./bw-api` and produce a concise map:
+Scan `./api` and produce a concise map:
 - the major folders and what they do
 - the entrypoints (server bootstrap, main app init, routing registration)
 - where configuration is loaded
 - where database/storage clients are initialized
 
 ### 2) Docker & runtime overview (top-level truth)
-Inspect `./bw-api/docker` (and any `docker-compose*`, `Dockerfile*` you find) to answer:
+Inspect `./api/docker` (and any `docker-compose*`, `Dockerfile*` you find) to answer:
 - **What services exist?** (API, DB, cache, proxy, worker, etc.)
 - **Ports & networking**: what listens where; what's internal-only vs exposed
-- **Volumes**: what persists and where it's stored on disk (`./bw-api/data` etc.)
+- **Volumes**: what persists and where it's stored on disk (`./api/data` etc.)
 - **Healthchecks & dependencies**: startup order, readiness, migrations/seed behavior
 - **How to run**: copy/paste commands for dev and production-like run
 
@@ -91,14 +91,14 @@ Find how config is loaded (env files, config modules, docker env, secrets):
 - identify any `.env.example` or template patterns; if missing, note it
 
 ### 4) Data: persistence, schema, migrations, backups
-Inspect `./bw-api/data` and any DB-related code:
+Inspect `./api/data` and any DB-related code:
 - what datastore(s) exist (Postgres/MySQL/SQLite/Redis/files/etc.)
 - where schemas/migrations live and how to run them
 - seed data and local bootstrap steps
 - backup/restore guidance (even if minimal; explicitly note if missing)
 
 ### 5) API surface area (make it usable)
-Inspect `./bw-api/api` (and any router/controllers):
+Inspect `./api/api` (and any router/controllers):
 - identify routing mechanism/framework and module layout
 - list endpoints grouped by domain
 - for each endpoint: method, path, auth requirements, request body/query, response shape, error codes
@@ -119,7 +119,7 @@ Document:
 - observability hooks (logs/metrics)
 
 ### 8) Tooling (developer ergonomics)
-Inspect `./bw-api/tools` and root scripts:
+Inspect `./api/tools` and root scripts:
 - generators (e.g. module generator)
 - release/version tooling
 - common developer commands (table)
@@ -172,7 +172,7 @@ Systematically scan the codebase to identify **repeating structures** that devel
 Find all `package.json` files in the backend and document every dependency with its purpose, version, and links.
 
 **Discovery process:**
-1. **Find all package.json files**: `find ./bw-api -name "package.json" -not -path "*/node_modules/*"`
+1. **Find all package.json files**: `find ./api -name "package.json" -not -path "*/node_modules/*"`
 2. **For each package.json**, extract:
    - `dependencies` — runtime dependencies
    - `devDependencies` — build/test dependencies
@@ -246,7 +246,7 @@ Structure the patterns doc as a **developer playbook** — when someone asks "ho
 
 **File naming:** `<feature>.module.ts`, `<feature>.service.ts`, etc.
 
-**Canonical example:** `bw-api/api/src/<example>/`
+**Canonical example:** `api/api/src/<example>/`
 
 ### Structure
 
@@ -289,7 +289,7 @@ Document all package.json dependencies as a **dependency reference** for mainten
 **Required sections:**
 
 ```markdown
-# Dependencies — `bw-api`
+# Dependencies — `api`
 
 > Auto-generated dependency documentation. Last updated: [DATE]
 
@@ -297,7 +297,7 @@ Document all package.json dependencies as a **dependency reference** for mainten
 
 | Location | Type | Description |
 |----------|------|-------------|
-| `bw-api/api/package.json` | NestJS API | Main API service dependencies |
+| `api/api/package.json` | NestJS API | Main API service dependencies |
 | [other package.json files if found] | ... | ... |
 
 ## Dependencies by category

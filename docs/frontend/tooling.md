@@ -308,7 +308,7 @@ Release management and versioning.
 ### Start Development
 
 ```bash
-cd bw-app
+cd app
 yarn install
 cp example.env .env
 yarn dev

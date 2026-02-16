@@ -15,7 +15,7 @@ Authentication is handled via the backend NestJS API, which manages Supertokens 
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Frontend (bw-app)                         │
+│                    Frontend (app)                         │
 ├─────────────────────────────────────────────────────────────┤
 │                                                              │
 │  SuperTokensWrapper                                          │
@@ -32,7 +32,7 @@ Authentication is handled via the backend NestJS API, which manages Supertokens 
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                    Backend (bw-api)                          │
+│                    Backend (api)                          │
 ├─────────────────────────────────────────────────────────────┤
 │                                                              │
 │  NestJS API                                                  │

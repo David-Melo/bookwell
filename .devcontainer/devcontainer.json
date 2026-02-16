@@ -1,23 +1,27 @@
 {
     "name": "dev",
-    "dockerComposeFile": "docker-compose.yml",
+    "dockerComposeFile": "../docker-compose.yml",
     "service": "dev",
     "workspaceFolder": "/workspace",
     "remoteUser": "root",
-  
-    // This is the magic to allow docker-outside-of-docker
-    "runArgs": [
-      "-v",
-      "/var/run/docker.sock:/var/run/docker.sock"
-    ],
-  
     "overrideCommand": false,
     "customizations": {
       "vscode": {
         "extensions": [
           "ms-azuretools.vscode-docker",
+          "ms-vscode-remote.remote-ssh",
           "esbenp.prettier-vscode",
-          "dbaeumer.vscode-eslint"
+          "dbaeumer.vscode-eslint",
+          "zamerick.vscode-caddyfile-syntax",
+          "mikestead.dotenv",
+          "graphql.vscode-graphql-syntax",
+          "apollographql.vscode-apollo",
+          "mhutchie.git-graph",
+          "eamodio.gitlens",
+          "christianalfoni.overmind-devtools-vscode",
+          "stuart.unique-window-colors",
+          "redhat.vscode-yaml",
+          "wallabyjs.console-ninja"
         ]
       }
     }

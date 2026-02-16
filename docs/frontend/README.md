@@ -1,8 +1,8 @@
-# Frontend Documentation — `bw-app`
+# Frontend Documentation — `app`
 
 ## Overview
 
-**Rockwell Frontend** (`bw-app`) is a React-based booking/scheduling application built with:
+**Rockwell Frontend** (`app`) is a React-based booking/scheduling application built with:
 
 - **React 19** + **TypeScript** + **Vite** for the core framework and build tooling
 - **Mantine UI** for component library and theming
@@ -27,7 +27,7 @@ The app is a multi-tenant scheduling platform with role-based access control. It
 ### Installation
 
 ```bash
-cd bw-app
+cd app
 
 # Install dependencies
 yarn install
@@ -75,7 +75,7 @@ yarn dev
 ## Repository Structure
 
 ```
-bw-app/
+app/
 ├── src/
 │   ├── main.tsx           # Application entry point
 │   ├── App.tsx            # Root component with providers

@@ -1,4 +1,4 @@
-# Frontend Architecture — `bw-app`
+# Frontend Architecture — `app`
 
 > **This is a schema-driven codebase.** Most frontend code is auto-generated from the Hasura GraphQL schema. See [Code Generation](./codegen.md) for the complete development workflow.
 

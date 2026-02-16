@@ -1,0 +1,54 @@
+{
+  "showDebugInfo": false,
+  "progressColorScheme": "default",
+  "lowProgressColor": "#e06c75",
+  "mediumProgressColor": "#e5c07b",
+  "highProgressColor": "#61afef",
+  "completeProgressColor": "#98c379",
+  "lowProgressThreshold": 33,
+  "mediumProgressThreshold": 66,
+  "highProgressThreshold": 99,
+  "showUpdateAnimation": true,
+  "updateAnimationDelay": 150,
+  "editorChangeDelay": 200,
+  "keyboardInputDelay": 50,
+  "checkboxClickDelay": 100,
+  "maxTabsHeight": "auto",
+  "autoUpdateMetadata": true,
+  "autoChangeStatus": true,
+  "autoUpdateFinishedDate": true,
+  "autoUpdateKanban": true,
+  "kanbanCompletedColumn": "Complete",
+  "statusTodo": "Todo",
+  "statusInProgress": "In Progress",
+  "statusCompleted": "Completed",
+  "kanbanAutoDetect": true,
+  "kanbanSpecificFiles": [],
+  "kanbanExcludeFiles": [],
+  "kanbanSyncWithStatus": true,
+  "autoAddToKanban": false,
+  "autoAddKanbanBoard": "",
+  "autoAddKanbanColumn": "Todo",
+  "enableCustomCheckboxStates": true,
+  "kanbanColumnCheckboxMappings": [
+    {
+      "columnName": "Todo",
+      "checkboxState": "[ ]"
+    },
+    {
+      "columnName": "In Progress",
+      "checkboxState": "[/]"
+    },
+    {
+      "columnName": "Complete",
+      "checkboxState": "[x]"
+    },
+    {
+      "columnName": "Done",
+      "checkboxState": "[x]"
+    }
+  ],
+  "enableKanbanToFileSync": true,
+  "enableKanbanAutoSync": true,
+  "enableKanbanNormalizationProtection": true
+}

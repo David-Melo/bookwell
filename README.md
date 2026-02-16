@@ -10,8 +10,8 @@
 
 This monorepo contains everything you need to run the platform:
 
-- **`bw-api/`** — Backend services: GraphQL API (Hasura), authentication, file uploads, background workflows
-- **`bw-app/`** — Frontend: React-based admin dashboard with role-based access
+- **`api/`** — Backend services: GraphQL API (Hasura), authentication, file uploads, background workflows
+- **`app/`** — Frontend: React-based admin dashboard with role-based access
 - **`docs/`** — Comprehensive documentation for both backend and frontend
 
 ---
@@ -27,7 +27,7 @@ This monorepo contains everything you need to run the platform:
 ### 1. Start the Backend
 
 ```bash
-cd bw-api/docker
+cd api/docker
 cp example.env .env          # Configure your environment
 docker compose --env-file ./.env -f docker-compose.yml -f docker-compose.override.yml up -d --build
 ```
@@ -44,7 +44,7 @@ This starts: Hasura GraphQL, NestJS API, PostgreSQL, Supertokens auth, Temporal 
 ### 2. Start the Frontend
 
 ```bash
-cd bw-app
+cd app
 yarn install
 cp example.env .env          # Configure your environment
 yarn dev
@@ -52,7 +52,7 @@ yarn dev
 
 Open **https://app.rockwellapp.com:5173** in your browser.
 
-> **Note**: Local development requires SSL certificates in the `bw-app/dev/` directory. See [Frontend Docs](docs/frontend/README.md) for setup details.
+> **Note**: Local development requires SSL certificates in the `app/dev/` directory. See [Frontend Docs](docs/frontend/README.md) for setup details.
 
 ---
 
@@ -60,12 +60,12 @@ Open **https://app.rockwellapp.com:5173** in your browser.
 
 ```
 rockwell/
-├── 📁 bw-api/              # Backend
+├── 📁 api/              # Backend
 │   ├── api/                # NestJS service (auth, uploads, events)
 │   ├── data/hasura/        # Database migrations & Hasura metadata
 │   ├── docker/             # Docker Compose stack
 │   └── tools/              # Code generators
-├── 📁 bw-app/              # Frontend
+├── 📁 app/              # Frontend
 │   ├── src/                # React application
 │   │   ├── components/     # Reusable UI components
 │   │   ├── screens/        # Page components
@@ -114,7 +114,7 @@ rockwell/
 
 - [Backend Glossary](docs/backend/glossary.md) — Backend terminology
 - [Frontend Glossary](docs/frontend/glossary.md) — Frontend terminology
-- [AGENTS.md](AGENTS.md) — Detailed technical index (for AI assistants)
+- [CLAUDE.md](CLAUDE.md) — Detailed technical index (for AI assistants)
 
 ---
 
@@ -166,7 +166,7 @@ rockwell/
 
 ```bash
 # View logs
-cd bw-api/docker
+cd api/docker
 docker compose -f docker-compose.yml -f docker-compose.override.yml logs -f api
 
 # Restart a service
@@ -195,7 +195,7 @@ yarn devtool
 
 1. **Check the docs** — Most questions are answered in `docs/`
 2. **Search the codebase** — Look for similar implementations
-3. **Check AGENTS.md** — Detailed technical index with task-based references
+3. **Check CLAUDE.md** — Detailed technical index with task-based references
 
 ---
 

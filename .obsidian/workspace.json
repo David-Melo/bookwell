@@ -1,0 +1,265 @@
+{
+  "main": {
+    "id": "8e94a3bb2cbf0834",
+    "type": "split",
+    "children": [
+      {
+        "id": "504e21b206e92964",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f4c725ed3c1bcc0d",
+            "type": "leaf",
+            "state": {
+              "type": "kanban",
+              "state": {
+                "file": "tasks/ToDo.md",
+                "kanbanViewState": {
+                  "kanban-plugin": "list",
+                  "list-collapse": [
+                    false,
+                    null,
+                    false
+                  ]
+                }
+              },
+              "icon": "lucide-trello",
+              "title": "ToDo"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "eb7ec23915714d56",
+    "type": "split",
+    "children": [
+      {
+        "id": "462e0f591d2bf559",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "593f31e3d8cde1ff",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "4ad22aab61bfb9ee",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "11cc88b61b2b8f55",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 234.5
+  },
+  "right": {
+    "id": "3fce01643668bc0c",
+    "type": "split",
+    "children": [
+      {
+        "id": "747b2f523b98820b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "7169b470a319c6b7",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "tasks/ToDo.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for ToDo"
+            }
+          },
+          {
+            "id": "93d34614e7cc6b1f",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "tasks/ToDo.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from ToDo"
+            }
+          },
+          {
+            "id": "81a93e617c42cf49",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "c11806aa3736d616",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "f2b70bfcf649e62d",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "tasks/ToDo.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of ToDo"
+            }
+          },
+          {
+            "id": "1b03aeb1f124b387",
+            "type": "leaf",
+            "state": {
+              "type": "progress-tracker",
+              "state": {},
+              "icon": "bar-chart-horizontal",
+              "title": "Task progress bar"
+            }
+          },
+          {
+            "id": "7f27656619fc2787",
+            "type": "leaf",
+            "state": {
+              "type": "file-properties",
+              "state": {
+                "file": "tasks/ToDo.md"
+              },
+              "icon": "lucide-info",
+              "title": "File properties for ToDo"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "horizontal",
+    "width": 279.5
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "obsidian-kanban:Create new board": false,
+      "progress-tracker:Progress Tracker": false
+    }
+  },
+  "active": "f4c725ed3c1bcc0d",
+  "lastOpenFiles": [
+    "api/data/loki/wal/checkpoint.000003.tmp/00000000",
+    "api/data/loki/wal/checkpoint.000003.tmp",
+    "api/data/loki/wal/00000004",
+    "api/data/loki/wal/checkpoint.000002/00000000",
+    "api/data/loki/wal/checkpoint.000002",
+    "api/data/loki/tsdb-shipper-active/wal/filesystem_2024-01-01/1771235125/00000000",
+    "api/data/loki/tsdb-shipper-active/wal/filesystem_2024-01-01/1771235125",
+    "api/data/mongo/diagnostic.data/metrics.interim",
+    "api/data/grafana/grafana.db-journal",
+    "api/data/pg-auth/pg_logical/replorigin_checkpoint.tmp",
+    "api/data/pg_temporal/pg_logical/replorigin_checkpoint.tmp",
+    "api/api/node_modules/@nestjs/schematics/dist/lib/application/files/ts/README.md",
+    "api/api/node_modules/@nestjs/schematics/dist/lib/application/files/js/README.md",
+    "api/api/node_modules/@temporalio/core-bridge/sdk-core/sdk-core-protos/protos/api_cloud_upstream/README.md",
+    "api/api/node_modules/piscina/docs/docs/api-reference/api-overview.md",
+    "api/api/node_modules/piscina/docs/docs/examples/typescript.md",
+    "api/api/node_modules/piscina/docs/docs/update-log/release-notes.md",
+    "api/api/node_modules/piscina/docs/docs/update-log/changelog.md",
+    "api/api/node_modules/piscina/docs/docs/api-reference/static-property.md",
+    "api/api/node_modules/piscina/docs/docs/api-reference/property.md",
+    "api/api/node_modules/istanbul-reports/lib/html/assets/favicon.png",
+    "api/api/node_modules/istanbul-reports/lib/html-spa/assets/sort-arrow-sprite.png",
+    "api/api/node_modules/protobufjs/ext/debug/README.md",
+    "api/api/node_modules/piscina/docs/docs/Introduction.md",
+    "api/api/node_modules/fs-monkey/docs/api/patchFs.md",
+    "api/api/node_modules/bson/vendor/text-encoding/LICENSE.md",
+    "api/api/node_modules/bson/vendor/base64/README.md",
+    "api/api/node_modules/axios/lib/core/README.md",
+    "api/api/node_modules/axios/lib/env/README.md",
+    "api/api/node_modules/@typescript-eslint/eslint-plugin/docs/rules/space-infix-ops.md",
+    "api/api/node_modules/@typescript-eslint/eslint-plugin/docs/rules/space-before-blocks.md",
+    "api/api/node_modules/@typescript-eslint/eslint-plugin/docs/rules/semi.md",
+    "api/api/node_modules/@typescript-eslint/eslint-plugin/docs/rules/quotes.md",
+    "api/api/node_modules/@typescript-eslint/eslint-plugin/docs/rules/object-curly-spacing.md",
+    "api/api/node_modules/@typescript-eslint/eslint-plugin/docs/rules/lines-between-class-members.md",
+    "api/api/node_modules/@typescript-eslint/eslint-plugin/docs/rules/lines-around-comment.md",
+    "api/api/node_modules/@typescript-eslint/eslint-plugin/docs/rules/no-extra-semi.md",
+    "api/api/node_modules/@typescript-eslint/eslint-plugin/docs/rules/no-extra-parens.md",
+    "api/api/node_modules/@temporalio/core-bridge/sdk-core/arch_docs/diagrams/workflow_internals.svg",
+    "api/api/node_modules/tsconfig-paths-webpack-plugin/coverage/lcov-report/sort-arrow-sprite.png",
+    "api/api/node_modules/tsconfig-paths-webpack-plugin/coverage/lcov-report/favicon.png",
+    "api/api/node_modules/date-fns/docs/logotype.svg",
+    "api/api/node_modules/ts-log/example/screenshot.jpg",
+    "api/api/node_modules/date-fns/docs/logo.svg",
+    "app/dist/assets/logo-J4BoZ3YM.png",
+    "app/src/assets/logo.png"
+  ]
+}

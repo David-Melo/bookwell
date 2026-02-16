@@ -1,7 +1,7 @@
 <!-- Last updated: 2026-01-16 -->
 <!-- Run `.cursor/commands/update-agents.md` to regenerate -->
 
-# AGENTS.md — LLM Agent Guide
+# CLAUDE.md — LLM Agent Guide
 
 This file helps LLM agents navigate and work in this repository efficiently. It provides a high-level overview and an index to detailed documentation. **Read only what you need** — drill down into specific docs based on the task at hand.
 
@@ -9,8 +9,8 @@ This file helps LLM agents navigate and work in this repository efficiently. It 
 
 **Rockwell** is a booking/scheduling platform with:
 
-- **Backend** (`bw-api/`) — Hasura GraphQL + Postgres, NestJS API (auth/uploads/events), Supertokens auth, Temporal workflows, Caddy reverse proxy, and Grafana/Loki centralized logging.
-- **Frontend** (`bw-app/`) — React 19 + TypeScript + Vite + Mantine UI + Overmind state + XState machines.
+- **Backend** (`api/`) — Hasura GraphQL + Postgres, NestJS API (auth/uploads/events), Supertokens auth, Temporal workflows, Caddy reverse proxy, and Grafana/Loki centralized logging.
+- **Frontend** (`app/`) — React 19 + TypeScript + Vite + Mantine UI + Overmind state + XState machines.
 
 The system is multi-tenant with role-based access control. Primary data flows through Hasura GraphQL; the NestJS service handles auth, file uploads, and event-driven side effects. The frontend uses schema-driven code generation for state modules and CRUD operations.
 
@@ -18,7 +18,7 @@ The system is multi-tenant with role-based access control. Primary data flows th
 
 ```
 rockwell/
-├── bw-api/                    # Backend
+├── api/                    # Backend
 │   ├── api/                   # NestJS service (auth, uploads, event handlers, Temporal)
 │   │   └── src/
 │   ├── data/                  # Hasura schema + metadata + migrations
@@ -27,7 +27,7 @@ rockwell/
 │   │       └── metadata/
 │   ├── docker/                # Docker Compose stack (Caddy/Hasura/API/Supertokens/Temporal/Grafana)
 │   └── tools/                 # Backend generators/templates
-├── bw-app/                    # Frontend
+├── app/                    # Frontend
 │   ├── src/
 │   │   ├── components/
 │   │   ├── screens/
@@ -90,13 +90,13 @@ All detailed documentation lives in `./docs/`. Use this index to find what you n
 
 | Document | When to Read | Path |
 |----------|--------------|------|
-| **Backend README** | Release notes / backend repo overview (currently brief) | `bw-api/README.md` |
-| **Nest app README** | Nest starter README (not Rockwell-specific) | `bw-api/api/README.md` |
-| **Frontend README** | Vite template README (not Rockwell-specific) | `bw-app/README.md` |
-| **Booking status integration guide** | How to embed the booking status machine UI into screens | `bw-app/INTEGRATION_GUIDE.md` |
-| **Booking status implementation summary** | What was built for the booking status state machine | `bw-app/IMPLEMENTATION_SUMMARY.md` |
-| **Booking status machine README** | Deep dive on booking status machine behavior and API | `bw-app/src/machines/README.md` |
-| **Copilot instructions** | Editor assistance constraints for `bw-api/` | `bw-api/.github/copilot-instructions.md` |
+| **Backend README** | Release notes / backend repo overview (currently brief) | `api/README.md` |
+| **Nest app README** | Nest starter README (not Rockwell-specific) | `api/api/README.md` |
+| **Frontend README** | Vite template README (not Rockwell-specific) | `app/README.md` |
+| **Booking status integration guide** | How to embed the booking status machine UI into screens | `app/INTEGRATION_GUIDE.md` |
+| **Booking status implementation summary** | What was built for the booking status state machine | `app/IMPLEMENTATION_SUMMARY.md` |
+| **Booking status machine README** | Deep dive on booking status machine behavior and API | `app/src/machines/README.md` |
+| **Copilot instructions** | Editor assistance constraints for `api/` | `api/.github/copilot-instructions.md` |
 
 ---
 
@@ -114,31 +114,31 @@ All detailed documentation lives in `./docs/`. Use this index to find what you n
 
 1. Read `docs/backend/patterns.md` → "Hasura migrations"
 2. Read `docs/backend/data-and-storage.md` → schema locations
-3. Look at existing migrations: `bw-api/data/hasura/migrations/default/`
+3. Look at existing migrations: `api/data/hasura/migrations/default/`
 
 ### "I need to add a Hasura event trigger"
 
 1. Read `docs/backend/patterns.md` → "Hasura event triggers → Nest handlers"
 2. Read `docs/backend/nestjs-api.md` → Hasura event-handling lifecycle
-3. Look at examples: `bw-api/api/src/user/user.service.ts`
+3. Look at examples: `api/api/src/user/user.service.ts`
 
 ### "I need to add a new backend API endpoint"
 
 1. Read `docs/backend/api.md` — endpoint patterns
 2. Read `docs/backend/nestjs-api.md` → controllers vs event-only modules
-3. Look at examples: `bw-api/api/src/upload/upload.controller.ts`
+3. Look at examples: `api/api/src/upload/upload.controller.ts`
 
 ### "I need to work with authentication"
 
 1. Read `docs/backend/auth.md` — backend auth flow
 2. Read `docs/frontend/auth.md` — frontend auth integration
-3. Look at: `bw-api/api/src/auth/`
+3. Look at: `api/api/src/auth/`
 
 ### "I need to understand environment config"
 
 1. Read `docs/backend/config-and-env.md` — backend variables
 2. Read `docs/frontend/config-and-env.md` — frontend variables
-3. Look at templates: `bw-api/docker/.env`, `bw-app/example.env`
+3. Look at templates: `api/docker/.env`, `app/example.env`
 
 ### "I need to run the stack locally"
 
@@ -155,13 +155,13 @@ All detailed documentation lives in `./docs/`. Use this index to find what you n
 
 1. Read `docs/backend/services-and-docker.md` — full service inventory
 2. Read `docs/backend/operations-runbook.md` — start/stop/restart commands
-3. Look at compose files: `bw-api/docker/docker-compose.yml` + `docker-compose.override.yml`
-4. Environment template: `bw-api/docker/.env`
+3. Look at compose files: `api/docker/docker-compose.yml` + `docker-compose.override.yml`
+4. Environment template: `api/docker/.env`
 
 ### "I need to understand Caddy / reverse proxy routing"
 
 1. Read `docs/backend/services-and-docker.md` → "Caddy routing"
-2. Look at Caddyfiles: `bw-api/docker/local/Caddyfile`, `bw-api/docker/staging/Caddyfile`
+2. Look at Caddyfiles: `api/docker/local/Caddyfile`, `api/docker/staging/Caddyfile`
 
 ### "I need to add a new frontend screen"
 
@@ -191,7 +191,7 @@ All detailed documentation lives in `./docs/`. Use this index to find what you n
 ### "I need to work with state machines"
 
 1. Read `docs/frontend/state-machines.md` — XState patterns
-2. Look at: `bw-app/src/machines/` and `bw-app/src/machines/README.md`
+2. Look at: `app/src/machines/` and `app/src/machines/README.md`
 
 ### "I need to add a new entity end-to-end"
 
@@ -214,27 +214,27 @@ All detailed documentation lives in `./docs/`. Use this index to find what you n
 
 | Technology | Purpose | Key Location |
 |------------|---------|--------------|
-| **Hasura GraphQL Engine** (`hasura/graphql-engine:v2.47.0`) | Primary GraphQL API + permissions + triggers | `bw-api/data/hasura/` |
-| **NestJS 11** (`@nestjs/core ^11.0.1`) | Auth integration, uploads, Hasura event handlers, Temporal client/worker | `bw-api/api/src/` |
-| **Supertokens Core** (`supertokens-postgresql:10.1`) | Sessions and auth recipes (EmailPassword, Session, etc.) | `bw-api/api/src/auth/` |
-| **Temporal** (`temporalio/auto-setup:1.27.2`) | Workflow engine; worker is started via PM2 in `api` container | `bw-api/api/src/temporal/` |
-| **Caddy** (`caddy:2.9.1`) | Reverse proxy for `api.*` / `ops.*` / `logs.*` hostnames | `bw-api/docker/*/Caddyfile` |
-| **Postgres** (`postgres:17` + `postgres:16`) | Hasura DB + Temporal DB + Auth DB | `bw-api/docker/docker-compose.yml` |
-| **Grafana/Loki/Promtail** (`grafana/grafana:11.0.0`, `grafana/loki:3.0.0`) | Centralized logging | `bw-api/docker/grafana/`, `bw-api/docker/loki/`, `bw-api/docker/promtail/` |
-| **Dropbox SDK** (`dropbox ^10.34.0`) | Upload file storage backend | `bw-api/api/src/services/storage/` |
+| **Hasura GraphQL Engine** (`hasura/graphql-engine:v2.47.0`) | Primary GraphQL API + permissions + triggers | `api/data/hasura/` |
+| **NestJS 11** (`@nestjs/core ^11.0.1`) | Auth integration, uploads, Hasura event handlers, Temporal client/worker | `api/api/src/` |
+| **Supertokens Core** (`supertokens-postgresql:10.1`) | Sessions and auth recipes (EmailPassword, Session, etc.) | `api/api/src/auth/` |
+| **Temporal** (`temporalio/auto-setup:1.27.2`) | Workflow engine; worker is started via PM2 in `api` container | `api/api/src/temporal/` |
+| **Caddy** (`caddy:2.9.1`) | Reverse proxy for `api.*` / `ops.*` / `logs.*` hostnames | `api/docker/*/Caddyfile` |
+| **Postgres** (`postgres:17` + `postgres:16`) | Hasura DB + Temporal DB + Auth DB | `api/docker/docker-compose.yml` |
+| **Grafana/Loki/Promtail** (`grafana/grafana:11.0.0`, `grafana/loki:3.0.0`) | Centralized logging | `api/docker/grafana/`, `api/docker/loki/`, `api/docker/promtail/` |
+| **Dropbox SDK** (`dropbox ^10.34.0`) | Upload file storage backend | `api/api/src/services/storage/` |
 
 ### Frontend
 
 | Technology | Purpose | Key Location |
 |------------|---------|--------------|
-| **React 19** | UI framework | `bw-app/src/` |
+| **React 19** | UI framework | `app/src/` |
 | **TypeScript** | Type safety | throughout |
-| **Vite** | Build tool | `bw-app/vite.config.ts` |
-| **Mantine** | UI component library | `bw-app/src/components/` |
-| **Overmind** | State management | `bw-app/src/state/` |
-| **XState** | State machines | `bw-app/src/machines/` |
-| **React Router v7** | Routing | `bw-app/src/routes/` |
-| **GraphQL Codegen** | Typed Hasura client | `bw-app/graphql.codegen.yml` |
+| **Vite** | Build tool | `app/vite.config.ts` |
+| **Mantine** | UI component library | `app/src/components/` |
+| **Overmind** | State management | `app/src/state/` |
+| **XState** | State machines | `app/src/machines/` |
+| **React Router v7** | Routing | `app/src/routes/` |
+| **GraphQL Codegen** | Typed Hasura client | `app/graphql.codegen.yml` |
 
 ---
 
@@ -242,7 +242,7 @@ All detailed documentation lives in `./docs/`. Use this index to find what you n
 
 ### Backend: Hasura Event → Nest Handler
 
-1. Table trigger defined in metadata YAML (`bw-api/data/hasura/metadata/databases/default/tables/`)
+1. Table trigger defined in metadata YAML (`api/data/hasura/metadata/databases/default/tables/`)
 2. Trigger calls webhook: `API_HASURA_EVENT_ENDPOINT`
 3. Handler in Nest service with `@TrackedHasuraEventHandler` decorator
 4. Handler performs side effects (create auth user, send email, etc.)
@@ -271,7 +271,7 @@ Components follow naming: `[Prefix][Context...][Entity][Type]`
 
 ## File Naming Conventions
 
-### Backend (`bw-api/api/src/`)
+### Backend (`api/api/src/`)
 
 - `*.module.ts` — NestJS module definition
 - `*.controller.ts` — HTTP endpoints
@@ -279,13 +279,13 @@ Components follow naming: `[Prefix][Context...][Entity][Type]`
 - `*.graphql` — GraphQL schema fragments
 - `*.guard.ts` — Route guards
 
-### Hasura (`bw-api/data/hasura/`)
+### Hasura (`api/data/hasura/`)
 
 - `migrations/default/<timestamp>_<name>/up.sql` — Forward migration
 - `migrations/default/<timestamp>_<name>/down.sql` — Rollback migration
 - `metadata/databases/default/tables/public_*.yaml` — Table permissions/triggers
 
-### Frontend (`bw-app/src/`)
+### Frontend (`app/src/`)
 
 - `screens/**/[Prefix][Entity].tsx` — List screens
 - `screens/**/[Prefix][Entity]s.tsx` — Detail screens
@@ -301,7 +301,7 @@ Components follow naming: `[Prefix][Context...][Entity][Type]`
 
 ## Common Commands
 
-### Backend (from `bw-api/docker/`)
+### Backend (from `api/docker/`)
 
 ```bash
 # Start local stack
@@ -315,7 +315,7 @@ docker compose -f docker-compose.yml -f docker-compose.override.yml logs -f api
 docker compose -f docker-compose.yml -f docker-compose.override.yml logs -f hasura
 ```
 
-### Frontend (from `bw-app/`)
+### Frontend (from `app/`)
 
 ```bash
 yarn install          # Install dependencies
@@ -334,4 +334,4 @@ yarn devtool          # Open Overmind devtools
 2. **Read the relevant doc** — Use the index above
 3. **Check existing patterns** — This repo has established conventions; follow them
 4. **Use code generators** — `yarn generate:module` for frontend, existing migrations for backend patterns
-5. **Look at tests/examples** — `bw-api/api/src/test/` and `bw-app/src/machines/*.example.tsx`
+5. **Look at tests/examples** — `api/api/src/test/` and `app/src/machines/*.example.tsx`

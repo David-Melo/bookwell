@@ -1,8 +1,19 @@
+networks:
+  api:
+    driver: bridge
+
 services:
   dev:
     build:
       context: .
       dockerfile: Dockerfile
+    networks:
+      - api
+    environment:
+      # For Docker-outside-of-Docker: paths must resolve on the host
+      - DOCKER_PATH=${PWD}/api/docker
+      - DATA_PATH=${PWD}/api/data
+      - API_PATH=${PWD}/api
     volumes:
       - .:/workspace
       - /var/run/docker.sock:/var/run/docker.sock

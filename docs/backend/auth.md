@@ -1,17 +1,17 @@
-### Auth & authorization — `bw-api`
+### Auth & authorization — `api`
 
 Auth exists and is implemented via **Supertokens** plus Hasura JWT claims.
 
 ### Components
 
 - **Supertokens Core**: `supertokens` container (Postgres-backed via `pg-auth`)
-  - Compose: `bw-api/docker/docker-compose.yml` (`pg-auth`, `supertokens`)
+  - Compose: `api/docker/docker-compose.yml` (`pg-auth`, `supertokens`)
 - **Nest integration**:
-  - Middleware: `bw-api/api/src/auth/auth.middleware.ts` (applied to `*` routes)
-  - Global exception filter: `bw-api/api/src/auth/auth.filter.ts` (registered in `main.ts`)
-  - Session guard: `bw-api/api/src/auth/auth.guard.ts` (used by upload endpoints)
-  - Session decorator: `bw-api/api/src/auth/auth.decorator.ts` (reads `request.session`)
-  - Supertokens init + recipe overrides: `bw-api/api/src/auth/auth.service.ts`
+  - Middleware: `api/api/src/auth/auth.middleware.ts` (applied to `*` routes)
+  - Global exception filter: `api/api/src/auth/auth.filter.ts` (registered in `main.ts`)
+  - Session guard: `api/api/src/auth/auth.guard.ts` (used by upload endpoints)
+  - Session decorator: `api/api/src/auth/auth.decorator.ts` (reads `request.session`)
+  - Supertokens init + recipe overrides: `api/api/src/auth/auth.service.ts`
 
 ### Base paths
 
@@ -20,7 +20,7 @@ Supertokens is configured with:
 - `apiBasePath: "/auth"`
 - `websiteBasePath: "/auth"`
 
-Configured in `bw-api/api/src/app.module.ts` (`AuthModule.forRoot({ appInfo: ... })`).
+Configured in `api/api/src/app.module.ts` (`AuthModule.forRoot({ appInfo: ... })`).
 
 **Note:** The repo does not define explicit Nest controllers for `/auth/*`; these routes are provided by Supertokens middleware.
 
@@ -30,11 +30,11 @@ Protected endpoints use:
 
 - `@UseGuards(new AuthGuard())` → `verifySession(...)` from Supertokens (`auth.guard.ts`)
 
-Currently, the upload routes in `bw-api/api/src/upload/upload.controller.ts` are protected this way.
+Currently, the upload routes in `api/api/src/upload/upload.controller.ts` are protected this way.
 
 ### Email/password + verification
 
-Supertokens recipes initialized in `bw-api/api/src/auth/auth.service.ts` include:
+Supertokens recipes initialized in `api/api/src/auth/auth.service.ts` include:
 
 - **EmailPassword** (sign up / sign in)
 - **EmailVerification** with `mode: "REQUIRED"`
@@ -62,14 +62,14 @@ The system injects Hasura claims into session access tokens in two places:
      - `x-hasura-default-role` (from Hasura user record)
      - `x-hasura-allowed-roles` (single-item array)
 
-Evidence: `bw-api/api/src/auth/auth.service.ts`.
+Evidence: `api/api/src/auth/auth.service.ts`.
 
 ### Provisioning flow: Hasura user → Supertokens user
 
 When a Hasura `users` row is inserted, an event trigger calls the Nest webhook, and the Nest `UserService` provisions an auth user:
 
-- Trigger config: `bw-api/data/hasura/metadata/databases/default/tables/public_users.yaml` (`user-created`)
-- Handler: `bw-api/api/src/user/user.service.ts` (`userCreatedEvent`)
+- Trigger config: `api/data/hasura/metadata/databases/default/tables/public_users.yaml` (`user-created`)
+- Handler: `api/api/src/user/user.service.ts` (`userCreatedEvent`)
 - Provisioning method: `createUserAuth(...)`
   - Skips users with `type === Talent`
   - Creates Supertokens EmailPassword user with password `AUTH_FAKE_PASS`
@@ -78,12 +78,12 @@ When a Hasura `users` row is inserted, an event trigger calls the Nest webhook, 
 
 This flow uses SendGrid templates for "invitation" vs normal password reset. Evidence:
 
-- `bw-api/api/src/auth/auth.service.ts` (emailDelivery override)
-- `bw-api/api/src/services/mail.service.ts`
+- `api/api/src/auth/auth.service.ts` (emailDelivery override)
+- `api/api/src/services/mail.service.ts`
 
 ### Authorization model
 
-**At Hasura layer:** roles and permissions are defined in metadata YAML under `bw-api/data/hasura/metadata/databases/default/tables/`.
+**At Hasura layer:** roles and permissions are defined in metadata YAML under `api/data/hasura/metadata/databases/default/tables/`.
 
 Observed examples:
 

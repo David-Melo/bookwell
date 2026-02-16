@@ -327,7 +327,7 @@ export const USER_ROLES_ENUM: User_Roles_Enum[] = [
 
 ### Custom Codegen Plugins
 
-The project has three custom codegen plugins in `bw-app/codegen/`:
+The project has three custom codegen plugins in `app/codegen/`:
 
 | Plugin | Output | Purpose |
 |--------|--------|---------|
@@ -440,7 +440,7 @@ src/components/superadmin/bookings/
 
 ### Template Files
 
-Templates live in `bw-app/tools/templates/`:
+Templates live in `app/tools/templates/`:
 
 ```
 tools/templates/
@@ -533,7 +533,7 @@ subscription syncGetBooking($id: uuid!) {
 ### Step 1: Backend — Create Migration and Metadata
 
 ```bash
-cd bw-api/data
+cd api/data
 
 # Create migration
 hasura migrate create create_widgets_table --up-sql "
@@ -560,7 +560,7 @@ hasura metadata apply
 ### Step 2: Frontend — Generate Module
 
 ```bash
-cd bw-app
+cd app
 
 yarn generate:module
 # Select: Both
@@ -705,7 +705,7 @@ Run `yarn generate:gql` — types haven't been generated yet.
 Hasura isn't running at `localhost:8080`. Start the backend stack:
 
 ```bash
-cd bw-api/docker
+cd api/docker
 docker compose up -d
 ```
 
