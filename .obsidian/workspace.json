@@ -215,6 +215,7 @@
   },
   "active": "f4c725ed3c1bcc0d",
   "lastOpenFiles": [
+    "api/data/mongo/WiredTiger.turtle.set",
     "api/api/dist/tsconfig.build.tsbuildinfo",
     "api/api/dist/temporal/temporal.worker.d.ts",
     "api/api/dist/temporal/temporal.worker.js",
@@ -225,7 +226,6 @@
     "api/api/dist/main.d.ts",
     "api/api/dist/main.js",
     "api/api/dist/main.js.map",
-    "api/api/dist/auth/auth.filter.d.ts",
     "api/api/node_modules/@nestjs/schematics/dist/lib/application/files/ts/README.md",
     "api/api/node_modules/@nestjs/schematics/dist/lib/application/files/js/README.md",
     "api/api/node_modules/@temporalio/core-bridge/sdk-core/sdk-core-protos/protos/api_cloud_upstream/README.md",
