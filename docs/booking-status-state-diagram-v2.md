@@ -1,0 +1,36 @@
+# Booking Status State Machine v2
+
+```mermaid
+---
+config:
+  layout: dagre
+---
+stateDiagram
+  direction LR
+  [*] --> draft
+  draft --> cancelled: CANCEL
+  cancelled --> [*]
+  draft --> offered:OFFER
+  offered --> declined:DECLINE
+  declined --> draft:REASSIGN
+  offered --> accepted:ACCEPT
+  accepted --> talent_cancelled:TALENT_CANCEL
+  talent_cancelled --> cancellation_approved:APPROVE
+  talent_cancelled --> cancellation_denied:DENY
+  cancellation_approved --> draft:REASSIGN
+  cancellation_denied --> noshow:WILL_NOSHOW
+  noshow --> draft:REASSIGN
+  accepted --> venue_cancelled:VENUE_CANCEL
+  venue_cancelled --> cancellation:CONFIRM
+  cancellation --> [*]
+  venue_cancelled --> invoiced:INVOICE
+  accepted --> advanced:ADVANCE
+  advanced --> talent_cancelled:TALENT_CANCEL
+  advanced --> venue_cancelled:VENUE_CANCEL
+  advanced --> active:START
+  active --> completed:COMPLETE
+  completed --> invoiced:INVOICE
+  invoiced --> paid:PAY
+  paid --> paid_out:PAY_OUT
+  paid_out --> [*]
+```

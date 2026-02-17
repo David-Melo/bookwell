@@ -2,7 +2,7 @@
 
 ## Overview
 
-The application uses **XState** (v5.23.0) for complex state management with finite state machines. Currently implemented for the booking status workflow.
+The application uses **XState** (v5.23.0) for complex state management with finite state machines. Currently implemented for the booking status workflow (v2).
 
 ---
 
@@ -27,46 +27,45 @@ import { useMachine } from '@xstate/react'
 
 ---
 
-## Booking Status Machine
+## Booking Status Machine (v2)
 
 ### State Diagram
 
 ```
-                    ┌───────────┐
-                    │   draft   │
-                    └─────┬─────┘
-                          │
-           ┌──────────────┼──────────────┐
-           │ OFFER        │              │ CANCEL
-           ▼              │              ▼
-     ┌─────────┐          │        ┌───────────┐
-     │ offered │          │        │ cancelled │ (final)
-     └────┬────┘          │        └───────────┘
-          │               │
-    ┌─────┼─────┐         │
-    │ ACCEPT    │ DECLINE │
-    ▼           ▼         │
-┌──────────┐ ┌──────────┐ │
-│ accepted │ │ declined │ │ (final)
-└────┬─────┘ └──────────┘ │
-     │                    │
-     │ COMPLETE           │ CANCEL
-     ▼                    ▼
-┌───────────┐       ┌─────────────┐
-│ completed │       │ cancellation│ (final)
-└─────┬─────┘       └─────────────┘
-      │
-      │ INVOICE
-      ▼
-┌──────────┐
-│ invoiced │
-└────┬─────┘
-     │
-     │ PAY
-     ▼
-┌────────┐
-│  paid  │ (final)
-└────────┘
+                         ┌───────────┐
+                         │   draft   │◄── REASSIGN (from declined, cancellation_approved, noshow)
+                         └─────┬─────┘
+                               │
+                ┌──────────────┼──────────────┐
+                │ OFFER                       │ CANCEL
+                ▼                             ▼
+          ┌─────────┐                   ┌───────────┐
+          │ offered │                   │ cancelled │ (final)
+          └────┬────┘                   └───────────┘
+               │
+         ┌─────┼─────┐
+         │ ACCEPT    │ DECLINE
+         ▼           ▼
+   ┌──────────┐ ┌──────────┐
+   │ accepted │ │ declined │── REASSIGN ──► draft
+   └────┬─────┘ └──────────┘
+        │
+        ├── TALENT_CANCEL ──► talent_cancelled
+        │                       ├── APPROVE ──► cancellation_approved ── REASSIGN ──► draft
+        │                       └── DENY ──► cancellation_denied ── WILL_NOSHOW ──► noshow ── REASSIGN ──► draft
+        │
+        ├── VENUE_CANCEL ──► venue_cancelled
+        │                       ├── CONFIRM ──► cancellation (final)
+        │                       └── INVOICE ──► invoiced
+        │
+        └── ADVANCE ──► advanced
+                          ├── TALENT_CANCEL ──► talent_cancelled
+                          ├── VENUE_CANCEL ──► venue_cancelled
+                          └── START ──► active ── COMPLETE ──► completed ── INVOICE ──► invoiced
+                                                                                          │
+                                                                                     PAY ──► paid
+                                                                                               │
+                                                                                          PAY_OUT ──► paid_out (final)
 ```
 
 ### States
@@ -75,25 +74,43 @@ import { useMachine } from '@xstate/react'
 |-------|-------------|--------|
 | `draft` | Initial state, booking created | No |
 | `offered` | Offer sent to talent | No |
+| `declined` | Talent declined (can reassign) | No |
 | `accepted` | Talent accepted | No |
-| `declined` | Talent declined | Yes |
-| `cancelled` | Cancelled before acceptance | Yes |
-| `cancellation` | Cancelled after acceptance | Yes |
+| `talent_cancelled` | Talent requested cancellation | No |
+| `cancellation_approved` | Cancellation approved (can reassign) | No |
+| `cancellation_denied` | Cancellation denied | No |
+| `noshow` | Talent no-show (can reassign) | No |
+| `venue_cancelled` | Venue cancelled (confirm or invoice) | No |
+| `advanced` | Pre-event staging | No |
+| `active` | Event in progress | No |
 | `completed` | Event completed | No |
 | `invoiced` | Invoice sent | No |
-| `paid` | Payment received | Yes |
+| `paid` | Payment received | No |
+| `cancelled` | Cancelled from draft | Yes |
+| `cancellation` | Venue cancellation confirmed | Yes |
+| `paid_out` | Talent paid out | Yes |
 
 ### Events
 
 | Event | From States | To State | Guard |
 |-------|-------------|----------|-------|
 | `OFFER` | draft | offered | canOfferBooking |
-| `CANCEL` | draft, accepted | cancelled/cancellation | canCancelBooking |
+| `CANCEL` | draft | cancelled | canCancelBooking |
 | `ACCEPT` | offered | accepted | canRespondToOffer |
 | `DECLINE` | offered | declined | canRespondToOffer |
-| `COMPLETE` | accepted | completed | canCompleteBooking |
-| `INVOICE` | completed | invoiced | canInvoiceBooking |
+| `REASSIGN` | declined, cancellation_approved, noshow | draft | canReassign |
+| `TALENT_CANCEL` | accepted, advanced | talent_cancelled | canTalentCancel |
+| `VENUE_CANCEL` | accepted, advanced | venue_cancelled | canVenueCancel |
+| `APPROVE` | talent_cancelled | cancellation_approved | canApproveOrDeny |
+| `DENY` | talent_cancelled | cancellation_denied | canApproveOrDeny |
+| `WILL_NOSHOW` | cancellation_denied | noshow | canWillNoshow |
+| `ADVANCE` | accepted | advanced | canAdvance |
+| `START` | advanced | active | canStart |
+| `CONFIRM` | venue_cancelled | cancellation | canConfirm |
+| `COMPLETE` | active | completed | canCompleteBooking |
+| `INVOICE` | completed, venue_cancelled | invoiced | canInvoiceBooking |
 | `PAY` | invoiced | paid | canMarkPaid |
+| `PAY_OUT` | paid | paid_out | canPayOut |
 
 ---
 
@@ -122,35 +139,31 @@ export function createBookingStatusMachine(updateBooking: UpdateBookingFn) {
         },
     }).createMachine({
         id: 'bookingStatus',
-        
+
         context: ({ input }) => ({
             currentUser: input.currentUser,
             currentBooking: input.currentBooking,
         }),
-        
+
         initial: 'getInitialState',
-        
+
         states: {
             getInitialState: {
                 always: [
-                    { guard: ({ context }) => context.currentBooking?.status === 'offered', target: 'offered' },
-                    // ... more guards
-                    { target: 'draft' },
+                    { guard: ..., target: 'offered' },
+                    // ... hydration for all 17 states
+                    { target: 'draft' }, // default
                 ],
             },
-            
+
             draft: {
                 on: {
-                    OFFER: {
-                        target: 'offered',
-                        guard: 'canOfferBooking',
-                        actions: { type: 'updateBookingStatus', params: { newStatus: 'offered' } },
-                    },
-                    CANCEL: { ... },
+                    OFFER: { target: 'offered', guard: 'canOfferBooking', actions: ... },
+                    CANCEL: { target: 'cancelled', guard: 'canCancelBooking', actions: ... },
                 },
             },
-            
-            // ... more states
+
+            // ... 14 more states + 3 finals
         },
     })
 }
@@ -164,34 +177,23 @@ Guards control when transitions are allowed based on user permissions and bookin
 
 ### Guard Definitions
 
-```typescript
-// src/machines/bookingStatus.machine.ts
-const guards = {
-    canOfferBooking: ({ context }) => {
-        if (!context.currentBooking) return false
-        const booking = context.currentBooking
-        const hasRequiredFields = !!(booking.venue_id && booking.area_id && booking.talent_id && booking.date)
-        
-        if (!context.currentUser) return false
-        const isAdminOrBooker = (
-            context.currentUser.role === 'administrator' ||
-            context.currentUser.role === 'superadmin' ||
-            context.currentUser.type === 'booker'
-        )
-        
-        return hasRequiredFields && isAdminOrBooker
-    },
-    
-    canRespondToOffer: ({ context }) => {
-        // Admin or assigned talent
-        const isAdmin = context.currentUser.role === 'superadmin' || context.currentUser.role === 'administrator'
-        const isTalent = context.currentUser.id === context.currentBooking.talent_id
-        return isAdmin || isTalent
-    },
-    
-    // ... more guards
-}
-```
+| Guard | Events | Logic |
+|-------|--------|-------|
+| `canOfferBooking` | OFFER | Admin/Booker + required fields |
+| `canCancelBooking` | CANCEL | Admin, Booker, or Operations |
+| `canRespondToOffer` | ACCEPT, DECLINE | Admin or assigned talent |
+| `canTalentCancel` | TALENT_CANCEL | Admin or assigned talent |
+| `canVenueCancel` | VENUE_CANCEL | Admin, Booker, or Operations |
+| `canApproveOrDeny` | APPROVE, DENY | Admin, Booker, or Operations |
+| `canWillNoshow` | WILL_NOSHOW | Admin only |
+| `canReassign` | REASSIGN | Admin, Booker, or Operations |
+| `canAdvance` | ADVANCE | Admin, Booker, or Operations |
+| `canStart` | START | Admin or Operations |
+| `canConfirm` | CONFIRM | Admin, Booker, or Operations |
+| `canCompleteBooking` | COMPLETE | Admin or Operations |
+| `canInvoiceBooking` | INVOICE | Admin or Accounting |
+| `canMarkPaid` | PAY | Admin or Accounting |
+| `canPayOut` | PAY_OUT | Admin or Accounting |
 
 ### Permission Tables
 
@@ -200,17 +202,9 @@ const guards = {
 ```typescript
 // src/machines/bookingStatus.types.ts
 export const ROLE_PERMISSIONS = {
-    [User_Roles_Enum.Superadmin]: {
-        OFFER: true, CANCEL: true, ACCEPT: true, DECLINE: true,
-        COMPLETE: true, INVOICE: true, PAY: true,
-    },
-    [User_Roles_Enum.Administrator]: {
-        OFFER: true, CANCEL: true, ACCEPT: true, DECLINE: true,
-        COMPLETE: true, INVOICE: true, PAY: true,
-    },
-    [User_Roles_Enum.User]: {
-        ACCEPT: true, DECLINE: true,
-    },
+    [User_Roles_Enum.Superadmin]: { /* all 17 events */ },
+    [User_Roles_Enum.Administrator]: { /* all 17 events */ },
+    [User_Roles_Enum.User]: { ACCEPT: true, DECLINE: true, TALENT_CANCEL: true },
     [User_Roles_Enum.Guest]: {},
 }
 ```
@@ -219,10 +213,17 @@ export const ROLE_PERMISSIONS = {
 
 ```typescript
 export const TYPE_PERMISSIONS = {
-    [User_Type_Enum.Booker]: { OFFER: true, CANCEL: true },
-    [User_Type_Enum.Talent]: { ACCEPT: true, DECLINE: true },
-    [User_Type_Enum.Operations]: { OFFER: true, CANCEL: true, COMPLETE: true },
-    [User_Type_Enum.Accounting]: { INVOICE: true, PAY: true },
+    [User_Type_Enum.Booker]: {
+        OFFER: true, CANCEL: true, VENUE_CANCEL: true, APPROVE: true,
+        DENY: true, REASSIGN: true, ADVANCE: true, CONFIRM: true,
+    },
+    [User_Type_Enum.Talent]: { ACCEPT: true, DECLINE: true, TALENT_CANCEL: true },
+    [User_Type_Enum.Operations]: {
+        OFFER: true, CANCEL: true, VENUE_CANCEL: true, APPROVE: true,
+        DENY: true, REASSIGN: true, ADVANCE: true, START: true,
+        COMPLETE: true, CONFIRM: true,
+    },
+    [User_Type_Enum.Accounting]: { INVOICE: true, PAY: true, PAY_OUT: true },
     [User_Type_Enum.Marketing]: {},
     [User_Type_Enum.Door]: {},
 }
@@ -241,15 +242,25 @@ export interface BookingStatusContext {
     currentBooking: BookingFragment | null
 }
 
-// Events (triggers)
+// Events (17 triggers)
 export type BookingStatusEvent =
     | { type: 'OFFER' }
     | { type: 'CANCEL' }
     | { type: 'ACCEPT' }
     | { type: 'DECLINE' }
+    | { type: 'TALENT_CANCEL' }
+    | { type: 'VENUE_CANCEL' }
+    | { type: 'APPROVE' }
+    | { type: 'DENY' }
+    | { type: 'WILL_NOSHOW' }
+    | { type: 'REASSIGN' }
+    | { type: 'ADVANCE' }
+    | { type: 'START' }
+    | { type: 'CONFIRM' }
     | { type: 'COMPLETE' }
     | { type: 'INVOICE' }
     | { type: 'PAY' }
+    | { type: 'PAY_OUT' }
 
 // Input (initialization)
 export interface BookingStatusInput {
@@ -273,21 +284,23 @@ UI metadata for rendering transition buttons:
 ```typescript
 // src/machines/bookingStatus.types.ts
 export const TRANSITION_METADATA = {
-    OFFER: {
-        event: 'OFFER',
-        label: 'Send Offer',
-        color: 'blue',
-        variant: 'filled',
-        description: 'Send booking offer to talent',
-    },
-    CANCEL: {
-        event: 'CANCEL',
-        label: 'Cancel',
-        color: 'red',
-        variant: 'outline',
-        description: 'Cancel this booking',
-    },
-    // ... more
+    OFFER: { label: 'Send Offer', color: 'blue', variant: 'filled' },
+    CANCEL: { label: 'Cancel', color: 'red', variant: 'outline' },
+    ACCEPT: { label: 'Accept', color: 'green', variant: 'filled' },
+    DECLINE: { label: 'Decline', color: 'red', variant: 'light' },
+    TALENT_CANCEL: { label: 'Talent Cancel', color: 'orange', variant: 'filled' },
+    VENUE_CANCEL: { label: 'Venue Cancel', color: 'orange', variant: 'outline' },
+    APPROVE: { label: 'Approve Cancellation', color: 'green', variant: 'filled' },
+    DENY: { label: 'Deny Cancellation', color: 'red', variant: 'filled' },
+    WILL_NOSHOW: { label: 'No Show', color: 'red', variant: 'filled' },
+    REASSIGN: { label: 'Reassign', color: 'blue', variant: 'light' },
+    ADVANCE: { label: 'Advance', color: 'blue', variant: 'filled' },
+    START: { label: 'Start', color: 'teal', variant: 'filled' },
+    CONFIRM: { label: 'Confirm Cancellation', color: 'red', variant: 'filled' },
+    COMPLETE: { label: 'Mark Complete', color: 'teal', variant: 'filled' },
+    INVOICE: { label: 'Send Invoice', color: 'indigo', variant: 'filled' },
+    PAY: { label: 'Mark Paid', color: 'green', variant: 'filled' },
+    PAY_OUT: { label: 'Pay Out', color: 'green', variant: 'filled' },
 }
 ```
 
@@ -310,53 +323,37 @@ export const BookingStatusMachine: React.FC<Props> = ({
     const currentUser = useAppState(state => state.profile)
     const { currentItem: currentBooking } = useAppState().bookings
     const { updateItem } = useActions().bookings
-    
-    // Wrap update action
+
     const wrappedUpdateItem = React.useCallback(
         async (params) => await updateItem(params) || null,
         [updateItem]
     )
-    
-    // Create machine
+
     const machine = React.useMemo(
         () => createBookingStatusMachine(wrappedUpdateItem),
         [wrappedUpdateItem, currentBooking?.id]
     )
-    
-    // Initialize machine
+
     const [state, send] = useMachine(machine, {
         input: { currentUser, currentBooking },
     })
-    
-    // Get available transitions
-    const allEventTypes = ['OFFER', 'CANCEL', 'ACCEPT', 'DECLINE', 'COMPLETE', 'INVOICE', 'PAY']
+
+    // All 17 event types checked for availability
+    const allEventTypes = [
+        'OFFER', 'CANCEL', 'ACCEPT', 'DECLINE', 'TALENT_CANCEL',
+        'VENUE_CANCEL', 'APPROVE', 'DENY', 'WILL_NOSHOW', 'REASSIGN',
+        'ADVANCE', 'START', 'CONFIRM', 'COMPLETE', 'INVOICE', 'PAY', 'PAY_OUT',
+    ]
     const nextEvents = allEventTypes.filter(eventType => state.can({ type: eventType }))
-    
-    // Render transition buttons
+
+    // Final states: cancelled, cancellation, paid_out
+    const isFinalState = nextEvents.length === 0 &&
+        ['cancelled', 'cancellation', 'paid_out'].includes(state.value)
+
     return (
         <Stack gap={spacing}>
-            {showStatusBadge && (
-                <Group>
-                    <Text>Current Status:</Text>
-                    <Badge>{state.value}</Badge>
-                </Group>
-            )}
-            
-            <Group gap={spacing}>
-                {nextEvents.map(eventType => {
-                    const metadata = TRANSITION_METADATA[eventType]
-                    return (
-                        <Button
-                            key={eventType}
-                            color={metadata.color}
-                            variant={metadata.variant}
-                            onClick={() => send({ type: eventType })}
-                        >
-                            {metadata.label}
-                        </Button>
-                    )
-                })}
-            </Group>
+            {showStatusBadge && <Badge color={getStatusBadgeColor(state.value)}>{state.value}</Badge>}
+            {/* Render transition buttons */}
         </Stack>
     )
 }
@@ -436,7 +433,7 @@ import { create[Name]Machine } from '../../machines/[name].machine'
 export const [Name]Machine: React.FC = () => {
     const machine = React.useMemo(() => create[Name]Machine(/* ... */), [])
     const [state, send] = useMachine(machine, { input: { /* ... */ } })
-    
+
     return (
         // Render based on state
     )
