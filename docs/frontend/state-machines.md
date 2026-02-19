@@ -338,13 +338,24 @@ export const BookingStatusMachine: React.FC<Props> = ({
         input: { currentUser, currentBooking },
     })
 
-    // All 17 event types checked for availability
+    // Enabled actions: transitions the user can fire right now
     const allEventTypes = [
         'OFFER', 'CANCEL', 'ACCEPT', 'DECLINE', 'TALENT_CANCEL',
         'VENUE_CANCEL', 'APPROVE', 'DENY', 'WILL_NOSHOW', 'REASSIGN',
         'ADVANCE', 'START', 'CONFIRM', 'COMPLETE', 'INVOICE', 'PAY', 'PAY_OUT',
     ]
     const nextEvents = allEventTypes.filter(eventType => state.can({ type: eventType }))
+
+    // Blocked diagnostics: only show transitions relevant to the user's type/role.
+    // Uses TYPE_PERMISSIONS and ROLE_PERMISSIONS so users never see
+    // blocked actions outside their scope (e.g., talent won't see VENUE_CANCEL).
+    const blockedTransitions = diagnostics.filter(d => {
+        if (d.canTransition) return false
+        if (!currentUser) return false
+        const typePerms = TYPE_PERMISSIONS[currentUser.type]
+        const rolePerms = ROLE_PERMISSIONS[currentUser.role]
+        return typePerms[d.event] === true || rolePerms[d.event] === true
+    })
 
     // Final states: cancelled, cancellation, paid_out
     const isFinalState = nextEvents.length === 0 &&
@@ -353,7 +364,7 @@ export const BookingStatusMachine: React.FC<Props> = ({
     return (
         <Stack gap={spacing}>
             {showStatusBadge && <Badge color={getStatusBadgeColor(state.value)}>{state.value}</Badge>}
-            {/* Render transition buttons */}
+            {/* Render enabled action buttons + scoped blocked diagnostics */}
         </Stack>
     )
 }
@@ -457,6 +468,7 @@ export const [Name]Machine: React.FC = () => {
 2. **Pass dependencies as machine input** - Not through closures
 3. **Use `state.can()` to check transitions** - Before rendering buttons
 4. **Handle errors in actions** - Show notifications on failure
+5. **Scope diagnostics to the user** - Filter blocked transition diagnostics using `TYPE_PERMISSIONS` and `ROLE_PERMISSIONS` so users only see relevant blocked actions, not every possible transition for the state
 
 ### Testing
 
