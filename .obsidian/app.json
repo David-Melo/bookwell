@@ -1,1 +1,9 @@
-{}
+{
+  "userIgnoreFilters": [
+    ".git/",
+    "app/node_modules/",
+    "api/api/node_modules/",
+    "app/dist/",
+    "api/api/dist/"
+  ]
+}
