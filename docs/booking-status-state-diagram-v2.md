@@ -25,9 +25,12 @@ stateDiagram
   cancellation --> [*]
   venue_cancelled --> invoiced:INVOICE
   accepted --> advanced:ADVANCE
+  advanced --> confirmed:CONFIRM_BOOKING
   advanced --> talent_cancelled:TALENT_CANCEL
   advanced --> venue_cancelled:VENUE_CANCEL
-  advanced --> active:START
+  confirmed --> talent_cancelled:TALENT_CANCEL
+  confirmed --> venue_cancelled:VENUE_CANCEL
+  confirmed --> active:START
   active --> completed:COMPLETE
   completed --> invoiced:INVOICE
   invoiced --> paid:PAY
