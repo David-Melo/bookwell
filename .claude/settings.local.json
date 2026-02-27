@@ -3,7 +3,8 @@
     "allow": [
       "WebSearch",
       "Bash(curl:*)",
-      "WebFetch(domain:supertokens.com)"
+      "WebFetch(domain:supertokens.com)",
+      "Bash(sort:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

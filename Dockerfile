@@ -64,8 +64,8 @@ RUN sed -i '1i\# Enable Powerlevel10k instant prompt\nif [[ -r "${XDG_CACHE_HOME
 RUN curl -fsSL https://claude.ai/install.sh | bash
 RUN echo 'export PATH="$HOME/.local/bin:$PATH"' >> /root/.zshrc
 
-# Install Node LTS via nvm
-RUN bash -c "source $NVM_DIR/nvm.sh && nvm install --lts"
+# Install Node 22 via nvm
+RUN bash -c "source $NVM_DIR/nvm.sh && nvm install 22"
 
 # Install Yarn (v1 Classic)
 RUN bash -c "source $NVM_DIR/nvm.sh && npm install -g yarn"
