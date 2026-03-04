@@ -5,6 +5,10 @@
 
 This file helps LLM agents navigate and work in this repository efficiently. It provides a high-level overview and an index to detailed documentation. **Read only what you need** — drill down into specific docs based on the task at hand.
 
+## Test Build UI/Frontend App
+
+`source ~/.nvm/nvm.sh && nvm use 22 && cd /workspace/app && npm run build 2>&1`
+
 ## Repository Overview
 
 **Rockwell** is a booking/scheduling platform with:

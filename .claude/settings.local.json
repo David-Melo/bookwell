@@ -4,7 +4,10 @@
       "WebSearch",
       "Bash(curl:*)",
       "WebFetch(domain:supertokens.com)",
-      "Bash(sort:*)"
+      "Bash(sort:*)",
+      "Bash(grep -r \"document_role\" /workspace/api/data/hasura/metadata/databases/default/tables/*.yaml)",
+      "Bash(find /workspace/app/src/components -name \"*GuidelineSchemas.tsx\" -exec sed -i 's/type: \"\"document-select\"\"/type: \"\"guideline-document-upload\"\"/g' {} +)",
+      "Bash(echo \"document-select -> guideline-document-upload done\")"
     ]
   },
   "enableAllProjectMcpServers": true,
