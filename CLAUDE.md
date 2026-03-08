@@ -7,7 +7,7 @@ This file helps LLM agents navigate and work in this repository efficiently. It 
 
 ## Test Build UI/Frontend App
 
-`source ~/.nvm/nvm.sh && nvm use 22 && cd /workspace/app && npm run build 2>&1`
+`source ~/.nvm/nvm.sh && nvm use 22 && cd /workspace/app && npx tsc -b --noEmit 2>&1`
 
 ## Repository Overview
 
