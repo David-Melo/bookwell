@@ -7,7 +7,8 @@ This file helps LLM agents navigate and work in this repository efficiently. It 
 
 ## Test Build UI/Frontend App
 
-`source ~/.nvm/nvm.sh && nvm use 22 && cd /workspace/app && npx tsc -b --noEmit 2>&1`
+* ts build for type check: `source ~/.nvm/nvm.sh && nvm use 22 && cd /workspace/app && npx tsc -b --noEmit 2>&1`
+* test on browser: user mcp tool. navigate to `https://app.rockwellapp.com:5173/` test credentials: email=`rw-oa6@ideal.consulting` password=`SecretWord$1a`
 
 ## Repository Overview
 
