@@ -16,7 +16,10 @@
       "mcp__browser__browser_wait_for",
       "Bash(find /workspace/api/api/src -name *thread* -type f)",
       "Bash(grep -A 30 \"getBookingThread\\\\|createBookingThread\" /workspace/api/api/src/hasura/*.ts)",
-      "Bash(find /workspace -name .env* -o -name *example.env)"
+      "Bash(find /workspace -name .env* -o -name *example.env)",
+      "WebFetch(domain:www.courier.com)",
+      "WebFetch(domain:github.com)",
+      "Bash(grep -r @trycourier /workspace/app --include=*.json)"
     ]
   },
   "enableAllProjectMcpServers": true,
