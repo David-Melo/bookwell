@@ -1,2 +1,5 @@
 # Add any files to ignore here
 node_modules/
+
+# Windows mark-of-the-web alternate-data-stream artifacts (from copying through WSL)
+*:Zone.Identifier
